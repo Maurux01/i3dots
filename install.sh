@@ -6,9 +6,10 @@
 #   1) Clon local:        ./install.sh [opciones]
 #   2) Un comando curl:   curl -fsSL https://raw.githubusercontent.com/Maurux01/i3dots/main/install.sh | bash
 #
-# Si viene por curl, clona el repo en ~/.local/share/i3dots (persistente) y
-# desde ahí enlaza los dotfiles con GNU Stow. Antes de enlazar reserva un
-# backup con timestamp de cualquier archivo que ya exista en $HOME.
+# Si viene por curl, clona el repo en ~/.local/share/i3dots (persistente),
+# instala las dependencias del WM (pacman o apt-get, salvo --no-deps) y desde
+# ahí enlaza los dotfiles con GNU Stow. Antes de enlazar reserva un backup con
+# timestamp de cualquier archivo que ya exista en $HOME.
 #
 set -Eeuo pipefail
 
@@ -70,7 +71,7 @@ Opciones:
   -h, --help        Muestra esta ayuda
   -n, --dry-run     Simula la instalación sin escribir nada
   -y, --yes         No pide confirmaciones
-      --deps        Instala packages/essential.txt (pacman) y packages/aur.txt (yay/paru)
+      --deps        Fuerza la instalación de dependencias (pacman/apt-get)
       --no-deps     No instala paquetes (ni pregunta)
       --no-icons    No aplica iconos/carpetas Catppuccin (Papirus)
       --home DIR    Instala en DIR en lugar de \$HOME (útil para pruebas)
@@ -174,6 +175,10 @@ fetch_remote_repo() {
   printf 'checkout gestionado por i3dots: %s\n' "$(date -Is)" > "$CHECKOUT_DIR/$MANAGED_MARKER"
 }
 
+if (( REMOTE )) && [[ "$DEPS" == "ask" ]]; then
+  DEPS="yes"
+fi
+
 if (( REMOTE )); then
   fetch_remote_repo
   REPO_ROOT="$CHECKOUT_DIR"
@@ -198,9 +203,20 @@ source "$REPO_ROOT/scripts/stow.sh"
 
 compute_state_paths
 SRC_DIR="$REPO_ROOT/src"
-PKGS_FILE="$REPO_ROOT/packages/essential.txt"
-AUR_FILE="$REPO_ROOT/packages/aur.txt"
-[[ -f "$PKGS_FILE" ]] || warn "No encontré packages/essential.txt; se omitirán los paquetes"
+if command -v pacman >/dev/null 2>&1; then
+  PM=pacman
+  PKGS_FILE="$REPO_ROOT/packages/essential.txt"
+  EXTRA_FILE="$REPO_ROOT/packages/aur.txt"
+elif command -v apt-get >/dev/null 2>&1; then
+  PM=apt
+  PKGS_FILE="$REPO_ROOT/packages/apt.txt"
+  EXTRA_FILE="$REPO_ROOT/packages/apt-extra.txt"
+else
+  PM=unknown
+  PKGS_FILE="$REPO_ROOT/packages/essential.txt"
+  EXTRA_FILE="$REPO_ROOT/packages/aur.txt"
+fi
+[[ -f "$PKGS_FILE" ]] || warn "No encontré el listado de paquetes; se omitirán las dependencias"
 
 LINKER="$(detect_linker)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -279,50 +295,68 @@ install_dependencies() {
     fi
     return 0
   fi
-  if ! command -v pacman >/dev/null 2>&1; then
-    warn "No se detectó pacman; instala las dependencias manualmente (ver README.md)"
+  if [[ "$PM" == "unknown" ]]; then
+    warn "No se detectó pacman ni apt-get; instala las dependencias manualmente (ver README.md)"
     return 0
   fi
-  if [[ "$DEPS" != "yes" ]] && ! confirm "¿Instalar los paquetes esenciales con pacman y el helper AUR?"; then
+  if [[ "$DEPS" != "yes" ]] && ! confirm "¿Instalar los paquetes esenciales y opcionales con $PM?"; then
     info "Paquetes: omitidos"
     return 0
   fi
 
-  local -a essential=() aur=() sudo_cmd=()
+  local -a essential=() extra=() sudo_cmd=()
   mapfile -t essential < <(package_names "$PKGS_FILE")
-  mapfile -t aur < <(package_names "$AUR_FILE")
+  mapfile -t extra < <(package_names "$EXTRA_FILE")
 
   if [[ "$(id -u)" -eq 0 ]]; then
     sudo_cmd=()
   elif command -v sudo >/dev/null 2>&1; then
     sudo_cmd=(sudo)
   else
-    warn "No hay sudo; instala los paquetes manualmente: sudo pacman -S --needed ${essential[*]}"
+    warn "No hay sudo; instala los paquetes manualmente (ver README.md)"
     return 0
   fi
 
   if ((${#essential[@]})); then
-    info "Instalando paquetes esenciales (${#essential[@]})"
+    info "Instalando paquetes esenciales (${#essential[@]}) con $PM"
     if (( DRY_RUN )); then
-      info "[simulación] ${sudo_cmd[@]} pacman -S --needed --noconfirm ${essential[*]}"
-    else
+      if [[ "$PM" == "pacman" ]]; then
+        info "[simulación] ${sudo_cmd[@]} pacman -S --needed --noconfirm ${essential[*]}"
+      else
+        info "[simulación] ${sudo_cmd[@]} apt-get update && ${sudo_cmd[@]} apt-get install -y --no-install-recommends ${essential[*]}"
+      fi
+    elif [[ "$PM" == "pacman" ]]; then
       "${sudo_cmd[@]}" pacman -S --needed --noconfirm "${essential[@]}" \
         || warn "pacman terminó con errores; continúo con los dotfiles"
+    else
+      "${sudo_cmd[@]}" apt-get update || warn "apt-get update falló; continúo con los dotfiles"
+      "${sudo_cmd[@]}" apt-get install -y --no-install-recommends "${essential[@]}" \
+        || warn "apt-get terminó con errores; continúo con los dotfiles"
     fi
   fi
 
-  if ((${#aur[@]})); then
+  if ((${#extra[@]})); then
     local helper=""
-    helper="$(aur_helper || true)"
-    if [[ -z "$helper" ]]; then
-      warn "No hay helper AUR (paru/yay). Instala manualmente: ${aur[*]}"
-    else
-      info "Instalando paquetes AUR/opcionales con $helper (${#aur[@]})"
-      if (( DRY_RUN )); then
-        info "[simulación] $helper -S --needed --noconfirm ${aur[*]}"
+    if [[ "$PM" == "pacman" ]]; then
+      helper="$(aur_helper || true)"
+      if [[ -z "$helper" ]]; then
+        warn "No hay helper AUR (paru/yay). Instala manualmente: ${extra[*]}"
       else
-        "$helper" -S --needed --noconfirm "${aur[@]}" \
-          || warn "$helper terminó con errores; continúo con los dotfiles"
+        info "Instalando paquetes AUR/opcionales con $helper (${#extra[@]})"
+        if (( DRY_RUN )); then
+          info "[simulación] $helper -S --needed --noconfirm ${extra[*]}"
+        else
+          "$helper" -S --needed --noconfirm "${extra[@]}" \
+            || warn "$helper terminó con errores; continúo con los dotfiles"
+        fi
+      fi
+    else
+      info "Instalando extras opcionales con apt (${#extra[@]})"
+      if (( DRY_RUN )); then
+        info "[simulación] ${sudo_cmd[@]} apt-get install -y --no-install-recommends ${extra[*]}"
+      else
+        "${sudo_cmd[@]}" apt-get install -y --no-install-recommends "${extra[@]}" \
+          || warn "apt-get terminó con errores; continúo con los dotfiles"
       fi
     fi
   fi

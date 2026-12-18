@@ -1,16 +1,19 @@
 # i3dots
 
 [![Arch Linux](https://img.shields.io/badge/Arch%20Linux-1695D2?style=for-the-badge&logo=arch-linux&logoColor=white)](https://archlinux.org/)
-[![i3](https://img.shields.io/badge/i3wm-556677?style=for-the-badge&logo=i3&logoColor=white)](https://i3wm.org/)
-[![kitty](https://img.shields.io/badge/terminal-kitty-1e1e2e?style=for-the-badge)](https://sw.kovidgoyal.net/kitty/)
-[![MIT](https://img.shields.io/badge/license-MIT-cba6f7?style=for-the-badge)](LICENSE)
+[![Ubuntu / Pop!_OS](https://img.shields.io/badge/Ubuntu%20%2F%20Pop!_OS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://ubuntu.com/)
+[![i3](https://img.shields.io/badge/i3wm-556677?style=for-the-badge&logo=i3wm&logoColor=white)](https://i3wm.org/)
+[![MIT](https://img.shields.io/badge/MIT-cba6f7?style=for-the-badge)](LICENSE)
 
-**Dotfiles modulares para Arch Linux con i3wm, kitty y Polybar ligera.** Sin
-compositor, sin blur y sin animaciones. Paleta [Catppuccin Mocha](https://catppuccin.com/)
-en i3, kitty, rofi, dunst, polybar y wallpaper, con JetBrains Mono Nerd Font.
+**Dotfiles modulares para i3wm con kitty, una sola barra Polybar y un solo
+launcher (rofi).** Sin compositor, sin blur y sin animaciones. Paleta
+[Catppuccin Mocha](https://catppuccin.com/) en i3, kitty, rofi, dunst, polybar y
+wallpaper, con JetBrains Mono Nerd Font.
 
-La instalación se gestiona con **GNU Stow** (con fallback a symlinks si no está
-instalado), es idempotente y hace backups con timestamp antes de tocar nada.
+La instalación se gestiona con **GNU Stow** (con fallback a symlinks), es
+idempotente y hace backups con timestamp antes de tocar nada. El instalador
+detecta `pacman` o `apt-get` e instala las dependencias del WM automáticamente
+cuando se ejecuta por `curl`.
 
 Los wallpapers **no se guardan en este repo**: se descargan con `curl` desde
 [Maurux01/wallapapers4rice](https://github.com/Maurux01/wallapapers4rice)
@@ -24,17 +27,16 @@ durante la instalación y se pueden rotar con `Super + W`.
 curl -fsSL https://raw.githubusercontent.com/Maurux01/i3dots/main/install.sh | bash
 ```
 
-Con dependencias incluidas (`packages/essential.txt` vía `pacman` y
-`packages/aur.txt` vía `paru`/`yay`):
+Ese comando clona el repo en `~/.local/share/i3dots`, instala los paquetes
+esenciales (`packages/essential.txt` en Arch, `packages/apt.txt` en
+Debian/Ubuntu/Pop!_OS) y los opcionales (`packages/aur.txt` /
+`packages/apt-extra.txt`), y luego enlaza los dotfiles. Los paquetes requieren
+`sudo`; si no los quieres instalar:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Maurux01/i3dots/main/install.sh \
-  | bash -s -- --deps
+  | bash -s -- --no-deps
 ```
-
-Cuando se ejecuta por `curl`, el script detecta que viene de `stdin`, clona el
-repo en `~/.local/share/i3dots` y trabaja desde ahí. Si no hay TTY, **no instala
-paquetes** a menos que pases `--deps` explícitamente.
 
 Tras la instalación:
 
@@ -49,21 +51,24 @@ i3-msg restart
 ```sh
 git clone --depth 1 https://github.com/Maurux01/i3dots.git
 cd i3dots
-./install.sh --deps
+./install.sh
 ```
+
+En modo local el instalador pregunta antes de instalar paquetes; usa `--deps`
+para forzar la instalación o `--no-deps` para omitirla.
 
 ### Opciones del instalador
 
 | Opción | Descripción |
 | --- | --- |
 | `-h`, `--help` | Ayuda |
-| `-n`, `--dry-run` | Simula sin escribir nada |
+| `-n`, `--dry-run` | Simula sin escribir nada (muestra los comandos de paquetes) |
 | `-y`, `--yes` | Acepta confirmaciones |
-| `--deps` | Instala esenciales (`pacman`) y opcionales/AUR (`paru`/`yay`) |
+| `--deps` | Fuerza la instalación de dependencias (por `curl` ya viene activo) |
 | `--no-deps` | No instala ni pregunta por paquetes |
-| `--no-icons` | No aplica iconos/carpetas Catppuccin |
+| `--no-icons` | No aplica iconos/carpetas Catppuccin (Papirus) |
 | `--home DIR` | Instala en otro `$HOME` (pruebas) |
-| `--repo USER/REPO` | Descarga de otro fork |
+| `--repo USER/REPO` | Repositorio a descargar, o ruta local (por defecto `Maurux01/i3dots`) |
 | `--ref REF` | Rama o tag distinto de `main` |
 | `--wallpapers-repo USER/REPO` | Repo fuente de wallpapers |
 | `--wallpapers-ref REF` | Rama/tag del repo de wallpapers |
@@ -109,7 +114,7 @@ Desde un clon:
 | `-n`, `--dry-run` | Muestra qué haría |
 | `-y`, `--yes` | Sin confirmación |
 | `--purge` | Borra también los backups |
-| `--home DIR` | Desinstala de otro `$HOME` |
+| `--home DIR` | Desinstala en otro `$HOME` (pruebas) |
 
 El desinstalador ejecuta `stow -D`, restaura los archivos anteriores desde
 `~/.local/share/i3dots-state/backups/<timestamp>/` y elimina los enlaces creados.
@@ -126,8 +131,8 @@ Cada subdirectorio de `src/` es un paquete Stow que replica rutas relativas a
 | --- | --- |
 | `src/i3/` | `~/.config/i3/config` |
 | `src/kitty/` | `~/.config/kitty/kitty.conf` |
-| `src/polybar/` | `~/.config/polybar/{config.ini,launch.sh}` |
-| `src/rofi/` | `~/.config/rofi/config.rasi` |
+| `src/polybar/` | `~/.config/polybar/{config.ini,launch.sh}` (una sola barra) |
+| `src/rofi/` | `~/.config/rofi/config.rasi` (único launcher; no se instala wofi) |
 | `src/dunst/` | `~/.config/dunst/dunstrc` |
 | `src/gtk-3.0/`, `src/gtk-4.0/` | `~/.config/gtk-*/settings.ini` |
 | `src/fontconfig/` | `~/.config/fontconfig/fonts.conf` |
@@ -143,13 +148,27 @@ Los archivos quedan como symlinks hacia el checkout. Puedes gestionarlos a mano
 con `stow -d src -t ~ -R .` / `stow -d src -t ~ -D .`. El estado de la
 instalación vive en `~/.local/share/i3dots-state/` (separado del checkout).
 
-Paquetes requeridos: los de [`packages/essential.txt`](packages/essential.txt).
-Opcionales: [`packages/aur.txt`](packages/aur.txt). Polybar >= 3.7 (módulo
-`internal/tray`). Si no quieres que el instalador toque paquetes:
+Paquetes requeridos: los de [`packages/essential.txt`](packages/essential.txt)
+en Arch o [`packages/apt.txt`](packages/apt.txt) en Debian/Ubuntu/Pop!_OS.
+Opcionales: [`packages/aur.txt`](packages/aur.txt) o
+[`packages/apt-extra.txt`](packages/apt-extra.txt). Polybar >= 3.7 (módulo
+`internal/tray`).
+
+Instalación manual en Arch:
 
 ```sh
 sudo pacman -S --needed $(grep -Ev '^[[:space:]]*(#|$)' packages/essential.txt)
 yay -S --needed $(grep -Ev '^[[:space:]]*(#|$)' packages/aur.txt | awk '{print $1}')
+```
+
+Instalación manual en Debian/Ubuntu/Pop!_OS:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends \
+  $(grep -Ev '^[[:space:]]*(#|$)' packages/apt.txt)
+sudo apt-get install -y --no-install-recommends \
+  $(grep -Ev '^[[:space:]]*(#|$)' packages/apt-extra.txt)
 ```
 
 ---
@@ -181,6 +200,11 @@ Modificador: **Super**. `Mod1` = Alt.
 - Wallpapers: se bajan del repo externo en la instalación; usa `Super + W` para elegir, o `~/.local/bin/wallpaper-picker.sh --sync|--random|--next|--prev`.
 - Batería: ajusta `BAT1`/`ACAD` en `[module/battery]` del Polybar config según
   `/sys/class/power_supply`.
+- Barra: se lanza **una sola** vez en el monitor `primary` (o en el primero
+  conectado). Para cambiar el monitor, edita
+  `src/polybar/.config/polybar/launch.sh`.
+- Launcher: **rofi** es el único menú (`Super + D`, `Alt + Tab`, menú de la
+  barra); no se instala ni configura wofi.
 - Fuentes: `JetBrainsMono Nerd Font` se fija como `monospace` en
   `src/fontconfig/.config/fontconfig/fonts.conf`. Tras cambiarla: `fc-cache -f`.
 - Iconos: `I3DOTS_ACCENT=blue I3DOTS_FLAVOR=latte ~/.local/bin/apply-icons.sh`.
@@ -193,10 +217,12 @@ Tras editar cualquier config: `i3-msg reload` y `~/.config/polybar/launch.sh`.
 ## Solución de problemas
 
 - **Polybar no aparece**: revisa `~/.cache/polybar.log` y `xrandr --query`.
+  `launch.sh` lanza una sola barra en el monitor principal; no hay barra
+  duplicada ni conflicto de systray.
 - **Sin sonido en la barra**: instala `pipewire-pulse`.
 - **Glifos raros**: `fc-match monospace` debe devolver `JetBrainsMono Nerd Font`.
 - **Carpetas sin colorear**: instala `papirus-icon-theme` y
-  `papirus-folders-catppuccin-git`, luego ejecuta `~/.local/bin/apply-icons.sh`.
+  `papirus-folders-catppuccin-git` (AUR), luego ejecuta `~/.local/bin/apply-icons.sh`.
 - **Volver al estado anterior**: ejecuta el desinstalador; los backups están en
   `~/.local/share/i3dots-state/backups/`.
 
@@ -211,8 +237,10 @@ i3dots/
 ├── LICENSE
 ├── README.md
 ├── packages/
-│   ├── essential.txt
-│   └── aur.txt
+│   ├── essential.txt       # Arch (pacman)
+│   ├── aur.txt             # Arch (yay/paru)
+│   ├── apt.txt             # Debian/Ubuntu/Pop!_OS
+│   └── apt-extra.txt       # Debian/Ubuntu/Pop!_OS (opcionales)
 ├── scripts/
 │   ├── common.sh
 │   └── stow.sh
@@ -233,6 +261,6 @@ i3dots/
 
 Créditos: keybinds inspirados en
 [Justus0405/i3wm-dotfiles](https://github.com/Justus0405/i3wm-dotfiles), paleta
-[Catppuccin](https://github.com/catppuccin) y fuente
+[Catppuccin](https://catppuccin.com/) y fuente
 [JetBrains Mono + Nerd Fonts](https://www.nerdfonts.com/).
 Licencia [MIT](LICENSE). Copyright © 2026 Maurux01.

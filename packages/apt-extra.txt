@@ -1,0 +1,4 @@
+# i3dots · extras opcionales para Debian/Ubuntu/Pop!_OS (apt)
+# La fuente Nerd completa se puede añadir desde GitHub si se quieren los glifos.
+fonts-jetbrains-mono
+papirus-icon-theme

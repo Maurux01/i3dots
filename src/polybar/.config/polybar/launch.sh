@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lanza polybar en todos los monitores conectados (evita duplicados en reload).
+# Lanza una sola polybar en el monitor principal (evita duplicados en reload).
 set -euo pipefail
 
 pkill -x polybar 2>/dev/null || true
@@ -10,10 +10,12 @@ done
 LOG="${XDG_CACHE_HOME:-$HOME/.cache}/polybar.log"
 mkdir -p -- "$(dirname -- "$LOG")"
 
-primary=$(xrandr --query 2>/dev/null | awk '/ connected primary/{print $1; exit}')
+monitor=$(xrandr --query 2>/dev/null | awk '/ connected primary/{print $1; exit}')
+[[ -n "$monitor" ]] || monitor=$(xrandr --query 2>/dev/null | awk '/ connected/{print $1; exit}')
 
-for monitor in $(xrandr --query 2>/dev/null | awk '/ connected/{print $1}'); do
-  bar=main
-  [ "$monitor" = "$primary" ] || bar=secondary
-  MONITOR="$monitor" polybar "$bar" >>"$LOG" 2>&1 &
-done
+if [[ -n "$monitor" ]]; then
+  MONITOR="$monitor" polybar main >>"$LOG" 2>&1 &
+else
+  printf 'polybar: no hay monitores conectados; usando detección automática\n' >>"$LOG"
+  polybar main >>"$LOG" 2>&1 &
+fi

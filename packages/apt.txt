@@ -1,0 +1,22 @@
+# i3dots · dependencias esenciales para Debian/Ubuntu/Pop!_OS (apt)
+i3-wm
+kitty
+polybar
+rofi
+dunst
+feh
+flameshot
+nemo
+bc
+xclip
+libnotify-bin
+brightnessctl
+pipewire
+pipewire-pulse
+wireplumber
+i3lock
+xss-lock
+policykit-1-gnome
+x11-xserver-utils
+playerctl
+pavucontrol
