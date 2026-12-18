@@ -179,7 +179,8 @@ Modificador: **Super**. `Mod1` = Alt.
   en `src/i3/.config/i3/config`.
 - Colores: variables Catppuccin en i3, `[colors]` de Polybar y paleta de kitty.
 - Wallpapers: se bajan del repo externo en la instalación; usa `Super + W` para elegir, o `~/.local/bin/wallpaper-picker.sh --sync|--random|--next|--prev`.
-- Batería: ajusta `BAT0`/`ADP1` en `[module/battery]` del Polybar config.
+- Batería: ajusta `BAT1`/`ACAD` en `[module/battery]` del Polybar config según
+  `/sys/class/power_supply`.
 - Fuentes: `JetBrainsMono Nerd Font` se fija como `monospace` en
   `src/fontconfig/.config/fontconfig/fonts.conf`. Tras cambiarla: `fc-cache -f`.
 - Iconos: `I3DOTS_ACCENT=blue I3DOTS_FLAVOR=latte ~/.local/bin/apply-icons.sh`.

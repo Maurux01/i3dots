@@ -10,6 +10,10 @@ done
 LOG="${XDG_CACHE_HOME:-$HOME/.cache}/polybar.log"
 mkdir -p -- "$(dirname -- "$LOG")"
 
+primary=$(xrandr --query 2>/dev/null | awk '/ connected primary/{print $1; exit}')
+
 for monitor in $(xrandr --query 2>/dev/null | awk '/ connected/{print $1}'); do
-  MONITOR="$monitor" polybar main >>"$LOG" 2>&1 &
+  bar=main
+  [ "$monitor" = "$primary" ] || bar=secondary
+  MONITOR="$monitor" polybar "$bar" >>"$LOG" 2>&1 &
 done
