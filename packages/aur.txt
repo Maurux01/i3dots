@@ -1,4 +1,4 @@
-# archdots · paquetes opcionales (algunos desde AUR)
+# i3dots · paquetes opcionales (algunos desde AUR)
 #
 # Instálalos con tu helper preferido, p. ej.:
 #   yay -S --needed $(grep -Ev '^[[:space:]]*(#|$)' packages/aur.txt | awk '{print $1}')

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Aplica iconos, carpetas y tema GTK Catppuccin (Mocha / Mauve).
-# Los cambios de iconosrequieren papirus-icon-theme y papirus-folders-catppuccin-git (AUR).
-set -u
+# Los cambios de iconos requieren papirus-icon-theme y papirus-folders-catppuccin-git (AUR).
+set -euo pipefail
 
-ACCENT="${ARCHDOTS_ACCENT:-mauve}"   # mauve | blue | green | ... (Catppuccin)
-FLAVOR="${ARCHDOTS_FLAVOR:-mocha}"   # mocha | macchiato | frappe | latte
+ACCENT="${I3DOTS_ACCENT:-mauve}"   # mauve | blue | green | ... (Catppuccin)
+FLAVOR="${I3DOTS_FLAVOR:-mocha}"   # mocha | macchiato | frappe | latte
 GTK_THEME="catppuccin-${FLAVOR}-${ACCENT}-standard+default"
 FOLDER_COLOR="cat-${FLAVOR}-${ACCENT}"
 

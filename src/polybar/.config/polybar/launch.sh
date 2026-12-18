@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Lanza polybar en todos los monitores conectados (evita duplicados en reload).
-set -u
+set -euo pipefail
 
 pkill -x polybar 2>/dev/null || true
 while pgrep -x polybar >/dev/null 2>&1; do

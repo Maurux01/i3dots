@@ -1,258 +1,99 @@
-# archdots
+# i3dots
 
 [![Arch Linux](https://img.shields.io/badge/Arch%20Linux-1695D2?style=for-the-badge&logo=arch-linux&logoColor=white)](https://archlinux.org/)
 [![i3](https://img.shields.io/badge/i3wm-556677?style=for-the-badge&logo=i3&logoColor=white)](https://i3wm.org/)
 [![kitty](https://img.shields.io/badge/terminal-kitty-1e1e2e?style=for-the-badge)](https://sw.kovidgoyal.net/kitty/)
 [![MIT](https://img.shields.io/badge/license-MIT-cba6f7?style=for-the-badge)](LICENSE)
 
-**Dotfiles minimalistas para Arch Linux con i3wm, kitty y Polybar ligera.**
+**Dotfiles modulares para Arch Linux con i3wm, kitty y Polybar ligera.** Sin
+compositor, sin blur y sin animaciones. Paleta [Catppuccin Mocha](https://catppuccin.com/)
+en i3, kitty, rofi, dunst, polybar y wallpaper, con JetBrains Mono Nerd Font.
 
-Sin compositor, sin animaciones, sin blur y sin configuraciones innecesarias.
-Paleta [Catppuccin Mocha](https://catppuccin.com/) en i3, kitty, rofi, dunst,
-polybar y wallpaper. Los keybinds están inspirados en
-[i3wm-dotfiles](https://github.com/Justus0405/i3wm-dotfiles), con **kitty**
-como terminal por defecto.
-
-> **Estado del repo**: se conserva `i3-arch/`, un rice experimental anterior con
-> picom/blur. La configuración instalable y mantenida es la de `src/`.
+La instalación se gestiona con **GNU Stow** (con fallback a symlinks si no está
+instalado), es idempotente y hace backups con timestamp antes de tocar nada.
 
 ---
 
-## Tabla de contenidos
-
-- [Características](#características)
-- [Requisitos](#requisitos)
-- [Instalación](#instalación)
-  - [Un comando (curl)](#un-comando-curl)
-  - [Desde un clon](#desde-un-clon)
-  - [Opciones del instalador](#opciones-del-instalador)
-- [¿Qué instala?](#qué-instala)
-- [Keybinds](#keybinds)
-- [Personalización](#personalización)
-- [Desinstalación](#desinstalación)
-- [Estructura](#estructura)
-- [Solución de problemas](#solución-de-problemas)
-- [Créditos y licencia](#créditos-y-licencia)
-
----
-
-## Características
-
-- 🪟 **i3wm** con gaps, bordes finos, 10 workspaces y keybinds probados.
-- ⌨️ **kitty** como terminal por defecto (`Super + Enter`).
-- 📊 **Polybar ligera**: workspaces, título, reloj, volumen, CPU, memoria,
-  disco, batería y systray. Una sola barra por monitor, sin duplicados.
-- 🔍 **rofi** como launcher, selector de SSH, calculadora y menú de energía.
-- 🔔 **dunst** para notificaciones.
-- 🎨 **Iconos y carpetas Catppuccin**: Papirus + `papirus-folders` (Mocha/Mauve),
-  tema GTK Catppuccin para Nemo y diálogos.
-- 🅰️ **JetBrains Mono Nerd Font** como monospace por defecto (kitty, rofi,
-  polybar y tu Neovim externo), con glifos Nerd listos para usar.
-- 🌌 **feh** para el wallpaper y selector con `Super + W`.
-- 🧊 **Sin picom**: nada de blur ni animaciones; funciona bien incluso en VMs.
-- 🛡️ **Instalador seguro** con backups automáticos, modo `--dry-run` y
-  desinstalador que restaura el estado anterior.
-
----
-
-## Requisitos
-
-- Arch Linux (o derivada) con **X11**, `systemd`/`pipewire` y un usuario normal
-  con `sudo`.
-- Paquetes oficiales listados en [`packages/essential.txt`](packages/essential.txt).
-- Polybar >= 3.7 (el módulo `internal/tray` no existe en versiones anteriores).
-- Opcional (algunos desde AUR; ver [`packages/aur.txt`](packages/aur.txt)):
-  `ttf-jetbrains-mono-nerd`, `papirus-icon-theme`,
-  `papirus-folders-catppuccin-git`, `catppuccin-gtk-theme-mocha`, `brave-browser`.
-
-Si no quieres que el instalador toque paquetes, usa `--no-deps` e instálalos tú:
+## Instalación en un comando
 
 ```sh
-sudo pacman -S --needed $(grep -Ev '^[[:space:]]*(#|$)' packages/essential.txt)
-yay -S --needed $(grep -Ev '^[[:space:]]*(#|$)' packages/aur.txt | awk '{print $1}')
+curl -fsSL https://raw.githubusercontent.com/Maurux01/i3dots/main/install.sh | bash
 ```
 
----
-
-## Instalación
-
-### Un comando (curl)
+Con dependencias incluidas (`packages/essential.txt` vía `pacman` y
+`packages/aur.txt` vía `paru`/`yay`):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Maurux01/archdots/main/install.sh | bash
-```
-
-Con dependencias incluidas:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/Maurux01/archdots/main/install.sh \
+curl -fsSL https://raw.githubusercontent.com/Maurux01/i3dots/main/install.sh \
   | bash -s -- --deps
 ```
 
-El script detecta que viene por pipe, descarga la rama `main` del repo y aplica
-la misma instalación que si estuvieras en un clon. No pide `sudo` salvo que
-aceptes instalar paquetes. Como stdin es el propio script, el comando simple
-**no instala paquetes**: usa `| bash -s -- --deps` para hacerlo, o
-`| bash -s -- --no-deps` para decirlo explícitamente.
+Cuando se ejecuta por `curl`, el script detecta que viene de `stdin`, clona el
+repo en `~/.local/share/i3dots` y trabaja desde ahí. Si no hay TTY, **no instala
+paquetes** a menos que pases `--deps` explícitamente.
 
-### Desde un clon
+Tras la instalación:
 
 ```sh
-git clone --depth 1 https://github.com/Maurux01/archdots.git
-cd archdots
-chmod +x install.sh uninstall.sh
-./install.sh --deps
+i3-msg restart
 ```
 
-Después cierra sesión y vuelve a entrar (o ejecuta `i3-msg restart`) para que
-i3, dunst y polybar arranquen con la nueva configuración.
+(o cierra sesión y vuelve a entrar para que arranquen i3, Polybar y dunst).
+
+### Desde un clon local
+
+```sh
+git clone --depth 1 https://github.com/Maurux01/i3dots.git
+cd i3dots
+./install.sh --deps
+```
 
 ### Opciones del instalador
 
 | Opción | Descripción |
 | --- | --- |
 | `-h`, `--help` | Ayuda |
-| `-n`, `--dry-run` | Simula la instalación sin escribir nada |
-| `-y`, `--yes` | No pide confirmaciones |
-| `--deps` | Instala los paquetes esenciales con `pacman` |
+| `-n`, `--dry-run` | Simula sin escribir nada |
+| `-y`, `--yes` | Acepta confirmaciones |
+| `--deps` | Instala esenciales (`pacman`) y opcionales/AUR (`paru`/`yay`) |
 | `--no-deps` | No instala ni pregunta por paquetes |
 | `--no-icons` | No aplica iconos/carpetas Catppuccin |
 | `--home DIR` | Instala en otro `$HOME` (pruebas) |
 | `--repo USER/REPO` | Descarga de otro fork |
 | `--ref REF` | Rama o tag distinto de `main` |
 
-Ejemplo de prueba sin tocar tu HOME real:
+Variables: `I3DOTS_REPO`, `I3DOTS_REF`, `I3DOTS_ARCHIVE_URL`,
+`I3DOTS_LINKER=stow|manual` (para forzar el gestor de enlaces) y
+`XDG_DATA_HOME`.
+
+Prueba aislada:
 
 ```sh
-./install.sh --no-deps --home /tmp/archdots-test
-./install.sh --no-deps --home /tmp/archdots-test --dry-run
+./install.sh --no-deps --no-icons --home /tmp/i3dots-test --dry-run
+./install.sh --no-deps --no-icons --home /tmp/i3dots-test
+./uninstall.sh --yes --home /tmp/i3dots-test
 ```
 
 ---
 
-## ¿Qué instala?
-
-| Origen | Destino |
-| --- | --- |
-| `src/i3/config` | `~/.config/i3/config` |
-| `src/kitty/kitty.conf` | `~/.config/kitty/kitty.conf` |
-| `src/polybar/config.ini` | `~/.config/polybar/config.ini` |
-| `src/polybar/launch.sh` | `~/.config/polybar/launch.sh` |
-| `src/rofi/config.rasi` | `~/.config/rofi/config.rasi` |
-| `src/dunst/dunstrc` | `~/.config/dunst/dunstrc` |
-| `src/gtk-3.0/settings.ini` | `~/.config/gtk-3.0/settings.ini` |
-| `src/gtk-4.0/settings.ini` | `~/.config/gtk-4.0/settings.ini` |
-| `src/fontconfig/fonts.conf` | `~/.config/fontconfig/fonts.conf` |
-| `src/scripts/*.sh` | `~/.local/bin/` |
-| `src/wallpapers/*` | `~/.config/wallpapers/` |
-| `src/xinitrc` | `~/.xinitrc` |
-| `uninstall.sh`, `README.md`, `packages/aur.txt` | `~/.local/share/archdots/` |
-
-Si tienes los paquetes AUR instalados, el instalador ejecuta
-`~/.local/bin/apply-icons.sh` para teñir las carpetas de Papirus y aplicar el
-tema GTK. Puedes saltarlo con `--no-icons` o repetirlo cuando quieras:
+## Desinstalación en un comando
 
 ```sh
-~/.local/bin/apply-icons.sh
+curl -fsSL https://raw.githubusercontent.com/Maurux01/i3dots/main/uninstall.sh | bash
 ```
 
-Antes de sobrescribir cualquier archivo, se guarda una copia en
-`~/.local/share/archdots/backups/<timestamp>/`. El registro de lo instalado
-vive en `~/.local/share/archdots/manifest`.
+Si stdin no es interactivo, el desinstalador asume la confirmación; para revisar
+antes:
 
----
+```sh
+curl -fsSL https://raw.githubusercontent.com/Maurux01/i3dots/main/uninstall.sh \
+  | bash -s -- --dry-run
+```
 
-## Keybinds
-
-Modificador: **Super** (tecla Windows). `Mod1` = Alt.
-
-### Aplicaciones
-
-| Teclas | Acción |
-| --- | --- |
-| `Super + Enter` | Abrir **kitty** |
-| `Super + Shift + Enter` | kitty en `$HOME` |
-| `Super + E` | Nemo (gestor de archivos) |
-| `Super + B` | Brave (navegador) |
-| `Super + N` | Captura de área (flameshot gui) |
-| `Super + M` / `Shift + Print` | Captura de pantalla completa |
-| `Ctrl + Shift + Esc` | kitty con `htop` |
-| `Super + Q` | Cerrar ventana enfocada |
-
-### rofi y utils
-
-| Teclas | Acción |
-| --- | --- |
-| `Super + D` | Launcher de aplicaciones |
-| `Super + O` | Selector SSH |
-| `Super + P` | Calculadora (resultado al portapapeles) |
-| `Super + W` | Selector de wallpaper |
-| `Alt + Tab` | Cambiador de ventanas |
-| `Super + X` | Menú de energía |
-| `Super + Shift + L` | Bloquear pantalla |
-
-### i3, workspaces y multimedia
-
-| Teclas | Acción |
-| --- | --- |
-| `Super + [1..9,0]` | Ir al workspace |
-| `Super + Shift + [1..9,0]` | Mover ventana al workspace |
-| `Super + Shift + Tab` | Workspace anterior |
-| `Super + Shift + C` | Recargar config |
-| `Super + Shift + R` | Reiniciar i3 |
-| `Super + Shift + E` | Salir de i3 |
-| `Super + F` | Pantalla completa |
-| `Super + Shift + Space` | Tiling / floating |
-| `Super + H / V` | Split horizontal / vertical |
-| `Super + R` | Modo resize (← → ↑ ↓, Esc para salir) |
-| `Super + ← ↑ ↓ →` | Cambiar foco |
-| `Super + Shift + ← ↑ ↓ →` | Mover contenedor |
-| `XF86Audio*` | Volumen, mute y reproducción |
-| `XF86MonBrightness*` | Brillo (`brightnessctl`) |
-
----
-
-## Personalización
-
-- **Terminal, navegador y gestor de archivos**: variables `$terminal`,
-  `$browser` y `$filemanager` al inicio de `src/i3/config`.
-- **Colores**: variables Catppuccin al inicio de `src/i3/config`, la sección
-  `[colors]` de `src/polybar/config.ini` y la paleta de `src/kitty/kitty.conf`.
-- **Workspaces**: nombres `$ws1` … `$ws10` en `src/i3/config`.
-- **Wallpapers**: añade archivos a `~/.config/wallpapers/` y elige con
-  `Super + W`.
-- **Batería**: si tu equipo no tiene `BAT0` o `ADP1`, ajusta `battery` y
-  `adapter` en `[module/battery]` (o comenta el bloque y quítalo de
-  `modules-right` en el polybar config).
-- **Fuentes**: se usa `JetBrainsMono Nerd Font` en todo el rice. El archivo
-  `~/.config/fontconfig/fonts.conf` la fija como `monospace` del sistema, de modo
-  que **Neovim hereda la fuente y los glifos Nerd automáticamente**. Si usas otra,
-  cambia `font` en i3, `font_family` en kitty, `font-0`/`font-1` en polybar,
-  `font` en rofi y el alias en `fonts.conf`.
-- **Neovim**: su configuración vive en tu repo aparte; este instalador **no toca**
-  `~/.config/nvim`. Solo garantiza la fuente Nerd y la terminal.
-- **Iconos / carpetas**: elige otro acento con
-  `ARCHDOTS_ACCENT=blue ~/.local/bin/apply-icons.sh` (o `mauve`, `green`, `peach`…)
-  y otro sabor con `ARCHDOTS_FLAVOR=latte`. El color de carpetas se basa en
-  `cat-<flavor>-<accent>` de [catppuccin/papirus-folders](https://github.com/catppuccin/papirus-folders).
-
-Tras editar: `i3-msg reload` y `~/.config/polybar/launch.sh`.
-Para aplicar fuentes: `fc-cache -f && fc-match monospace`.
-
----
-
-## Desinstalación
-
-Desde el repo:
+Desde un clon:
 
 ```sh
 ./uninstall.sh
-```
-
-O, si lo instalaste por curl:
-
-```sh
-bash ~/.local/share/archdots/uninstall.sh
 ```
 
 | Opción | Descripción |
@@ -263,67 +104,124 @@ bash ~/.local/share/archdots/uninstall.sh
 | `--purge` | Borra también los backups |
 | `--home DIR` | Desinstala de otro `$HOME` |
 
-El desinstalador **restaura** los archivos que existían antes y elimina los
-creados por el instalador. Los backups se conservan por defecto.
+El desinstalador ejecuta `stow -D`, restaura los archivos anteriores desde
+`~/.local/share/i3dots-state/backups/<timestamp>/` y elimina los enlaces creados.
+Si la instalación fue por `curl`, borra `~/.local/share/i3dots` después de limpiar.
+
+---
+
+## Qué instala
+
+Cada subdirectorio de `src/` es un paquete Stow que replica rutas relativas a
+`$HOME`:
+
+| Paquete Stow | Destino |
+| --- | --- |
+| `src/i3/` | `~/.config/i3/config` |
+| `src/kitty/` | `~/.config/kitty/kitty.conf` |
+| `src/polybar/` | `~/.config/polybar/{config.ini,launch.sh}` |
+| `src/rofi/` | `~/.config/rofi/config.rasi` |
+| `src/dunst/` | `~/.config/dunst/dunstrc` |
+| `src/gtk-3.0/`, `src/gtk-4.0/` | `~/.config/gtk-*/settings.ini` |
+| `src/fontconfig/` | `~/.config/fontconfig/fonts.conf` |
+| `src/scripts/` | `~/.local/bin/*.sh` |
+| `src/wallpapers/` | `~/.config/wallpapers/` |
+| `src/xinitrc/` | `~/.xinitrc` |
+
+Los archivos quedan como symlinks hacia el checkout. Puedes gestionarlos a mano
+con `stow -d src -t ~ -R .` / `stow -d src -t ~ -D .`. El estado de la
+instalación vive en `~/.local/share/i3dots-state/` (separado del checkout).
+
+Paquetes requeridos: los de [`packages/essential.txt`](packages/essential.txt).
+Opcionales: [`packages/aur.txt`](packages/aur.txt). Polybar >= 3.7 (módulo
+`internal/tray`). Si no quieres que el instalador toque paquetes:
+
+```sh
+sudo pacman -S --needed $(grep -Ev '^[[:space:]]*(#|$)' packages/essential.txt)
+yay -S --needed $(grep -Ev '^[[:space:]]*(#|$)' packages/aur.txt | awk '{print $1}')
+```
+
+---
+
+## Keybinds
+
+Modificador: **Super**. `Mod1` = Alt.
+
+| Teclas | Acción |
+| --- | --- |
+| `Super + Enter` / `Shift + Enter` | kitty / kitty en `$HOME` |
+| `Super + E`, `Super + B` | Nemo, Brave |
+| `Super + N`, `Super + M`, `Shift + Print` | flameshot (área / pantalla) |
+| `Super + D`, `Alt + Tab` | rofi: apps / ventanas |
+| `Super + O`, `Super + P`, `Super + W`, `Super + X` | SSH, calc, wallpaper, energía |
+| `Super + Shift + L` | Bloquear |
+| `Super + [1..9,0]` / `Shift + ...` | Ir / mover a workspace |
+| `Super + H/V`, `F`, `R`, `Space`, `Shift + Space` | Splits, fullscreen, resize, foco, floating |
+| `Super + Shift + C/R/E` | Reload, restart, salir |
+| `XF86Audio*`, `XF86MonBrightness*` | Volumen, mute, media, brillo |
+
+---
+
+## Personalización
+
+- Terminal, navegador y gestor: variables `$terminal`, `$browser`, `$filemanager`
+  en `src/i3/.config/i3/config`.
+- Colores: variables Catppuccin en i3, `[colors]` de Polybar y paleta de kitty.
+- Wallpapers: añade archivos a `~/.config/wallpapers/` y usa `Super + W`.
+- Batería: ajusta `BAT0`/`ADP1` en `[module/battery]` del Polybar config.
+- Fuentes: `JetBrainsMono Nerd Font` se fija como `monospace` en
+  `src/fontconfig/.config/fontconfig/fonts.conf`. Tras cambiarla: `fc-cache -f`.
+- Iconos: `I3DOTS_ACCENT=blue I3DOTS_FLAVOR=latte ~/.local/bin/apply-icons.sh`.
+- Neovim: su config vive en otro repo; aquí sólo se garantizan fuente y terminal.
+
+Tras editar cualquier config: `i3-msg reload` y `~/.config/polybar/launch.sh`.
+
+---
+
+## Solución de problemas
+
+- **Polybar no aparece**: revisa `~/.cache/polybar.log` y `xrandr --query`.
+- **Sin sonido en la barra**: instala `pipewire-pulse`.
+- **Glifos raros**: `fc-match monospace` debe devolver `JetBrainsMono Nerd Font`.
+- **Carpetas sin colorear**: instala `papirus-icon-theme` y
+  `papirus-folders-catppuccin-git`, luego ejecuta `~/.local/bin/apply-icons.sh`.
+- **Volver al estado anterior**: ejecuta el desinstalador; los backups están en
+  `~/.local/share/i3dots-state/backups/`.
 
 ---
 
 ## Estructura
 
 ```text
-archdots/
-├── install.sh              # instalador local + modo curl
-├── uninstall.sh            # desinstalador con restauración
-├── LICENSE                 # MIT
+i3dots/
+├── install.sh
+├── uninstall.sh
+├── LICENSE
 ├── README.md
 ├── packages/
-│   ├── essential.txt       # paquetes pacman
-│   └── aur.txt             # paquetes AUR opcionales
+│   ├── essential.txt
+│   └── aur.txt
+├── scripts/
+│   ├── common.sh
+│   └── stow.sh
 └── src/
-    ├── i3/config
-    ├── kitty/kitty.conf
-    ├── polybar/{config.ini,launch.sh}
-    ├── rofi/config.rasi
-    ├── dunst/dunstrc
-    ├── gtk-3.0/settings.ini
-    ├── gtk-4.0/settings.ini
-    ├── fontconfig/fonts.conf
-    ├── scripts/{wallpaper-picker,rofi-ssh,rofi-calc,powermenu,lock,apply-icons}.sh
-    ├── wallpapers/
-    └── xinitrc
+    ├── i3/.config/i3/config
+    ├── kitty/.config/kitty/kitty.conf
+    ├── polybar/.config/polybar/{config.ini,launch.sh}
+    ├── rofi/.config/rofi/config.rasi
+    ├── dunst/.config/dunst/dunstrc
+    ├── gtk-3.0/.config/gtk-3.0/settings.ini
+    ├── gtk-4.0/.config/gtk-4.0/settings.ini
+    ├── fontconfig/.config/fontconfig/fonts.conf
+    ├── scripts/.local/bin/*.sh
+    ├── wallpapers/.config/wallpapers/catppuccin-mocha.png
+    └── xinitrc/.xinitrc
 ```
 
 ---
 
-## Solución de problemas
-
-- **Polybar no muestra nada**: comprueba `~/.config/polybar/launch.sh` y que
-  `xrandr` detecte tus monitores. Los errores se guardan en
-  `~/.cache/polybar.log`; también puedes ejecutar `polybar main` en una terminal.
-- **No hay sonido en la barra**: instala `pipewire-pulse`. El módulo
-  `internal/pulseaudio` necesita un servidor PulseAudio-compatible.
-- **El brillo no funciona**: revisa `/sys/class/backlight` y los permisos de
-  tu usuario con `brightnessctl`.
-- **Fuentes raras / glifos en Neovim**: instala `ttf-jetbrains-mono-nerd` desde
-  los repositorios oficiales y comprueba con `fc-match monospace` que devuelve
-  `JetBrainsMono Nerd Font`.
-  Luego `fc-cache -f` y reinicia kitty.
-- **Las carpetas no cambian de color**: instala `papirus-icon-theme` (oficial) y
-  `papirus-folders-catppuccin-git` (AUR) y ejecuta `~/.local/bin/apply-icons.sh`.
-  Consulta los colores disponibles con `papirus-folders -l`.
-- **Quieres volver a tu configuración anterior**: ejecuta el desinstalador;
-  restaura desde `~/.local/share/archdots/backups/`.
-
----
-
-## Créditos y licencia
-
-- Keybinds e inspiración: [Justus0405/i3wm-dotfiles](https://github.com/Justus0405/i3wm-dotfiles).
-- Paleta: [Catppuccin](https://github.com/catppuccin),
-  [papirus-folders](https://github.com/catppuccin/papirus-folders) y
-  [catppuccin/gtk](https://github.com/catppuccin/gtk).
-- Tipografía: [JetBrains Mono](https://www.jetbrains.com/lp/mono/) +
-  [Nerd Fonts](https://www.nerdfonts.com/).
-- i3wm: https://i3wm.org/ · kitty: https://sw.kovidgoyal.net/kitty/
-
-Distribuido bajo licencia [MIT](LICENSE). Copyright © 2026 Maurux01.
+Créditos: keybinds inspirados en
+[Justus0405/i3wm-dotfiles](https://github.com/Justus0405/i3wm-dotfiles), paleta
+[Catppuccin](https://github.com/catppuccin) y fuente
+[JetBrains Mono + Nerd Fonts](https://www.nerdfonts.com/).
+Licencia [MIT](LICENSE). Copyright © 2026 Maurux01.

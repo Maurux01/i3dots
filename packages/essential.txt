@@ -1,4 +1,4 @@
-# archdots · paquetes esenciales (pacman, repos oficiales)
+# i3dots · paquetes esenciales (pacman, repos oficiales)
 i3-wm
 kitty
 polybar
