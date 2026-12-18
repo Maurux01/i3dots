@@ -12,6 +12,10 @@ en i3, kitty, rofi, dunst, polybar y wallpaper, con JetBrains Mono Nerd Font.
 La instalación se gestiona con **GNU Stow** (con fallback a symlinks si no está
 instalado), es idempotente y hace backups con timestamp antes de tocar nada.
 
+Los wallpapers **no se guardan en este repo**: se descargan con `curl` desde
+[Maurux01/wallapapers4rice](https://github.com/Maurux01/wallapapers4rice)
+durante la instalación y se pueden rotar con `Super + W`.
+
 ---
 
 ## Instalación en un comando
@@ -61,9 +65,12 @@ cd i3dots
 | `--home DIR` | Instala en otro `$HOME` (pruebas) |
 | `--repo USER/REPO` | Descarga de otro fork |
 | `--ref REF` | Rama o tag distinto de `main` |
+| `--wallpapers-repo USER/REPO` | Repo fuente de wallpapers |
+| `--wallpapers-ref REF` | Rama/tag del repo de wallpapers |
 
 Variables: `I3DOTS_REPO`, `I3DOTS_REF`, `I3DOTS_ARCHIVE_URL`,
-`I3DOTS_LINKER=stow|manual` (para forzar el gestor de enlaces) y
+`I3DOTS_LINKER=stow|manual`, `I3DOTS_WALLPAPERS_REPO`,
+`I3DOTS_WALLPAPERS_REF`, `I3DOTS_WALLPAPERS_ARCHIVE_URL` y
 `XDG_DATA_HOME`.
 
 Prueba aislada:
@@ -125,8 +132,12 @@ Cada subdirectorio de `src/` es un paquete Stow que replica rutas relativas a
 | `src/gtk-3.0/`, `src/gtk-4.0/` | `~/.config/gtk-*/settings.ini` |
 | `src/fontconfig/` | `~/.config/fontconfig/fonts.conf` |
 | `src/scripts/` | `~/.local/bin/*.sh` |
-| `src/wallpapers/` | `~/.config/wallpapers/` |
 | `src/xinitrc/` | `~/.xinitrc` |
+
+Además, `install.sh` descarga wallpapers desde
+`https://github.com/Maurux01/wallapapers4rice` a `~/.config/wallpapers/` (no se
+versionan en este repo). `wallpaper-picker.sh` permite elegir/rotar (`--random`,
+`--next`, `--prev`, `--sync`).
 
 Los archivos quedan como symlinks hacia el checkout. Puedes gestionarlos a mano
 con `stow -d src -t ~ -R .` / `stow -d src -t ~ -D .`. El estado de la
@@ -167,7 +178,7 @@ Modificador: **Super**. `Mod1` = Alt.
 - Terminal, navegador y gestor: variables `$terminal`, `$browser`, `$filemanager`
   en `src/i3/.config/i3/config`.
 - Colores: variables Catppuccin en i3, `[colors]` de Polybar y paleta de kitty.
-- Wallpapers: añade archivos a `~/.config/wallpapers/` y usa `Super + W`.
+- Wallpapers: se bajan del repo externo en la instalación; usa `Super + W` para elegir, o `~/.local/bin/wallpaper-picker.sh --sync|--random|--next|--prev`.
 - Batería: ajusta `BAT0`/`ADP1` en `[module/battery]` del Polybar config.
 - Fuentes: `JetBrainsMono Nerd Font` se fija como `monospace` en
   `src/fontconfig/.config/fontconfig/fonts.conf`. Tras cambiarla: `fc-cache -f`.
@@ -214,7 +225,6 @@ i3dots/
     ├── gtk-4.0/.config/gtk-4.0/settings.ini
     ├── fontconfig/.config/fontconfig/fonts.conf
     ├── scripts/.local/bin/*.sh
-    ├── wallpapers/.config/wallpapers/catppuccin-mocha.png
     └── xinitrc/.xinitrc
 ```
 

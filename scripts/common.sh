@@ -8,7 +8,7 @@
 # Paquetes Stow. Cada directorio de src/<paquete> replica rutas relativas a $HOME.
 I3DOTS_PACKAGES=(
   i3 kitty polybar rofi dunst gtk-3.0 gtk-4.0 fontconfig
-  scripts wallpapers xinitrc
+  scripts xinitrc
 )
 
 if [[ -t 1 ]]; then

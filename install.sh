@@ -21,6 +21,10 @@ REF="${I3DOTS_REF:-main}"
 ARCHIVE_URL="${I3DOTS_ARCHIVE_URL:-https://github.com/${REPO}/archive/${REF}.tar.gz}"
 MANAGED_MARKER=".i3dots-managed"
 
+WALLPAPERS_REPO="${I3DOTS_WALLPAPERS_REPO:-Maurux01/wallapapers4rice}"
+WALLPAPERS_REF="${I3DOTS_WALLPAPERS_REF:-main}"
+WALLPAPERS_ARCHIVE_URL="${I3DOTS_WALLPAPERS_ARCHIVE_URL:-https://github.com/${WALLPAPERS_REPO}/archive/${WALLPAPERS_REF}.tar.gz}"
+
 TARGET_HOME="${HOME}"
 HOME_MODE=0
 DEPS="ask"          # ask | yes | no
@@ -72,11 +76,15 @@ Opciones:
       --home DIR    Instala en DIR en lugar de \$HOME (útil para pruebas)
       --repo USER/REPO   Repositorio a descargar, o ruta local (por defecto ${REPO})
       --ref REF     Rama o tag a descargar (por defecto ${REF})
+      --wallpapers-repo USER/REPO  Repo de wallpapers (por defecto ${WALLPAPERS_REPO})
+      --wallpapers-ref REF         Rama/tag de wallpapers (por defecto ${WALLPAPERS_REF})
 
 Variables de entorno:
   I3DOTS_REPO, I3DOTS_REF   Equivalen a --repo y --ref
   I3DOTS_ARCHIVE_URL        URL alternativa del .tar.gz (testing/forks)
   I3DOTS_LINKER             Fuerza 'stow' o 'manual' (por defecto se autodetecta)
+  I3DOTS_WALLPAPERS_REPO, I3DOTS_WALLPAPERS_REF   Repo/ref de wallpapers
+  I3DOTS_WALLPAPERS_ARCHIVE_URL                   URL alternativa del .tar.gz de wallpapers
   XDG_DATA_HOME             Dónde vive el estado y el checkout persistente
 EOF
 }
@@ -94,6 +102,10 @@ while (($#)); do
             ARCHIVE_URL="https://github.com/${REPO}/archive/${REF}.tar.gz" ;;
     --ref) shift; (($#)) || die "--ref necesita una rama o tag"; REF="$1"
            ARCHIVE_URL="https://github.com/${REPO}/archive/${REF}.tar.gz" ;;
+    --wallpapers-repo) shift; (($#)) || die "--wallpapers-repo necesita USER/REPO"; WALLPAPERS_REPO="$1"
+            WALLPAPERS_ARCHIVE_URL="https://github.com/${WALLPAPERS_REPO}/archive/${WALLPAPERS_REF}.tar.gz" ;;
+    --wallpapers-ref) shift; (($#)) || die "--wallpapers-ref necesita una rama o tag"; WALLPAPERS_REF="$1"
+           WALLPAPERS_ARCHIVE_URL="https://github.com/${WALLPAPERS_REPO}/archive/${WALLPAPERS_REF}.tar.gz" ;;
     --) shift; break ;;
     *) die "Opción desconocida: $1 (usa --help)" ;;
   esac
@@ -210,6 +222,49 @@ aur_helper() {
   return 1
 }
 
+wallpaper_target_dir() {
+  printf '%s\n' "${XDG_CONFIG_HOME:-$TARGET_HOME/.config}/wallpapers"
+}
+
+sync_wallpapers() {
+  local dest extracted dir
+  dest="$(wallpaper_target_dir)"
+
+  if (( DRY_RUN )); then
+    info "[simulación] wallpapers desde ${WALLPAPERS_REPO}@${WALLPAPERS_REF} -> $dest"
+    return 0
+  fi
+
+  command -v curl >/dev/null 2>&1 || { warn "curl no disponible; no se descargaron wallpapers"; return 0; }
+  command -v tar  >/dev/null 2>&1 || { warn "tar no disponible; no se descargaron wallpapers"; return 0; }
+
+  mkdir -p -- "$dest"
+  info "Descargando wallpapers desde ${WALLPAPERS_REPO}@${WALLPAPERS_REF}"
+  curl -fsSL --retry 3 "$WALLPAPERS_ARCHIVE_URL" -o "$TMP_DIR/wallpapers.tar.gz" \
+    || { warn "No se pudo descargar wallpapers desde $WALLPAPERS_ARCHIVE_URL"; return 0; }
+
+  mkdir -p -- "$TMP_DIR/wallpapers-unpack"
+  tar -xzf "$TMP_DIR/wallpapers.tar.gz" -C "$TMP_DIR/wallpapers-unpack" \
+    || { warn "No se pudo descomprimir el archivo de wallpapers"; return 0; }
+
+  extracted="$(find "$TMP_DIR/wallpapers-unpack" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+  [[ -n "$extracted" ]] || { warn "No se encontró contenido en el archivo de wallpapers"; return 0; }
+  dir="$extracted/wallpapers"
+  [[ -d "$dir" ]] || dir="$extracted"
+
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a --delete --exclude '.git/' --exclude '.gitignore' "$dir"/ "$dest"/
+  else
+    find "$dest" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+    cp -a "$dir"/. "$dest"/
+    rm -f -- "$dest/.gitignore"
+  fi
+
+  local count=0
+  count="$(find "$dest" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | wc -l | tr -d ' ')"
+  ok "Wallpapers sincronizados en $(pretty "$dest") (${count} archivos)"
+}
+
 install_dependencies() {
   if [[ "$DEPS" == "ask" && $ASSUME_YES -eq 0 && ! -t 0 ]]; then
     warn "stdin no interactivo: no se instalarán paquetes. Usa --deps o --no-deps."
@@ -275,6 +330,7 @@ install_dependencies() {
 
 info "Destino: $TARGET_HOME · enlaces: $LINKER"
 install_dependencies
+sync_wallpapers
 
 if (( DRY_RUN )); then
   BACKUP_ROOT="$BACKUPS_DIR/$STAMP"
@@ -324,10 +380,15 @@ printf '%s\n' "$STAMP"        > "$STATE_DIR/last-install"
 printf '%s\n' "$BACKUP_ROOT"  > "$STATE_DIR/last-backup"
 printf '%s\n' "$REPO_ROOT"    > "$STATE_DIR/checkout-dir"
 
-# Sólo se aplica al HOME real: gsettings actúa sobre el usuario de la sesión.
+  # Sólo se aplica al HOME real: gsettings actúa sobre el usuario de la sesión.
 if (( ICONS )) && [[ "$TARGET_HOME" == "$HOME" && -f "$TARGET_HOME/.local/bin/apply-icons.sh" ]]; then
   info "Aplicando iconos y carpetas Catppuccin (Papirus)..."
   bash "$TARGET_HOME/.local/bin/apply-icons.sh" || warn "No se pudieron aplicar los iconos; ver README.md"
+fi
+
+local_wallpaper="$(find "$(wallpaper_target_dir)" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | sort | head -n 1 || true)"
+if [[ -n "$local_wallpaper" ]] && command -v feh >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
+  feh --bg-fill "$local_wallpaper" >/dev/null 2>&1 || true
 fi
 
 i3_reload
