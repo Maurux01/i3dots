@@ -294,8 +294,8 @@ sync_wallpapers() {
 # una instalación por curl ya es el propio install.sh).
 # -----------------------------------------------------------------------------
 ADDONS=(
-  "shell-workflow|Maurux01/shell-workflow|install.sh|--only=tmux,starship,cava,fastfetch,bashrc,randomizer"
-  "omninvim|Maurux01/omninvim|script.sh|"
+  "shell-workflow|Maurux01/shell-workflow|install.sh|--no-sudo --skip-tools --yes --only=tmux,starship,cava,fastfetch,bashrc,randomizer"
+  "omninvim|Maurux01/omninvim|script.sh|--no-sudo"
 )
 
 addon_tty_ok() { (: < /dev/tty) 2>/dev/null; }
@@ -348,6 +348,7 @@ install_addon() {
   if [[ -n "$flags" ]]; then
     read -ra addon_flags <<< "$flags"
   fi
+  addon_env+=("PATH=$TARGET_HOME/.local/bin:$PATH")
   if (( HOME_MODE )); then
     addon_env+=(XDG_CONFIG_HOME="$TARGET_HOME/.config" XDG_DATA_HOME="$TARGET_HOME/.local/share")
   fi

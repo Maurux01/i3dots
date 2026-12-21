@@ -23,8 +23,11 @@ instalar [shell-workflow](https://github.com/Maurux01/shell-workflow) y
 [omninvim](https://github.com/Maurux01/omninvim). Ambos se bajan por `curl` y
 se ejecutan desde su repo extraído. A `shell-workflow` se le pasa
 `--only=tmux,starship,cava,fastfetch,bashrc,randomizer` para que **no pise
-`~/.config/kitty/kitty.conf`**, que i3dots ya gestiona con Stow. `omninvim`
-instala/sincroniza Neovim y sus LSP; puede tardar varios minutos.
+`~/.config/kitty/kitty.conf`**, que i3dots ya gestiona con Stow. Ambos se
+ejecutan con `--no-sudo`: no actualizan el sistema ni instalan paquetes con
+`sudo`, solo copian configs y lo que va en `$HOME`. `omninvim` requiere Neovim
+0.11.5+ en el PATH (por ejemplo en `~/.local/bin`) y puede tardar varios
+minutos en sincronizar plugins y LSP.
 
 ---
 
