@@ -1,7 +1,6 @@
 # i3dots
 
-[![Arch Linux](https://img.shields.io/badge/Arch%20Linux-1695D2?style=for-the-badge&logo=arch-linux&logoColor=white)](https://archlinux.org/)
-[![Ubuntu / Pop!_OS](https://img.shields.io/badge/Ubuntu%20%2F%20Pop!_OS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://ubuntu.com/)
+
 [![i3](https://img.shields.io/badge/i3wm-556677?style=for-the-badge&logo=i3wm&logoColor=white)](https://i3wm.org/)
 [![MIT](https://img.shields.io/badge/MIT-cba6f7?style=for-the-badge)](LICENSE)
 
