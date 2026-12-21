@@ -352,7 +352,7 @@ install_addon() {
   if (( HOME_MODE )); then
     addon_env+=(XDG_CONFIG_HOME="$TARGET_HOME/.config" XDG_DATA_HOME="$TARGET_HOME/.local/share")
   fi
-  if "${addon_env[@]}" bash "$extracted/$script" "${addon_flags[@]}" < "$tty_in"; then
+  if env "${addon_env[@]}" bash "$extracted/$script" "${addon_flags[@]}" < "$tty_in"; then
     ok "$name instalado"
   else
     warn "$name terminó con errores; continúo con i3dots"
