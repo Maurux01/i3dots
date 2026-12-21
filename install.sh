@@ -29,6 +29,7 @@ WALLPAPERS_ARCHIVE_URL="${I3DOTS_WALLPAPERS_ARCHIVE_URL:-https://github.com/${WA
 TARGET_HOME="${HOME}"
 HOME_MODE=0
 DEPS="ask"          # ask | yes | no
+ADDONS_MODE="${I3DOTS_ADDONS:-ask}"   # ask | yes | no (complementos vía curl)
 ICONS=1
 DRY_RUN=0
 ASSUME_YES=0
@@ -74,6 +75,8 @@ Opciones:
       --deps        Fuerza la instalación de dependencias (pacman/apt-get)
       --no-deps     No instala paquetes (ni pregunta)
       --no-icons    No aplica iconos/carpetas Catppuccin (Papirus)
+      --addons      Instala los complementos (shell-workflow, omninvim) sin preguntar
+      --no-addons   No instala ni pregunta por los complementos
       --home DIR    Instala en DIR en lugar de \$HOME (útil para pruebas)
       --repo USER/REPO   Repositorio a descargar, o ruta local (por defecto ${REPO})
       --ref REF     Rama o tag a descargar (por defecto ${REF})
@@ -86,6 +89,7 @@ Variables de entorno:
   I3DOTS_LINKER             Fuerza 'stow' o 'manual' (por defecto se autodetecta)
   I3DOTS_WALLPAPERS_REPO, I3DOTS_WALLPAPERS_REF   Repo/ref de wallpapers
   I3DOTS_WALLPAPERS_ARCHIVE_URL                   URL alternativa del .tar.gz de wallpapers
+  I3DOTS_ADDONS             ask | yes | no para los complementos (por defecto ask)
   XDG_DATA_HOME             Dónde vive el estado y el checkout persistente
 EOF
 }
@@ -94,10 +98,12 @@ while (($#)); do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     -n|--dry-run) DRY_RUN=1 ;;
-    -y|--yes) ASSUME_YES=1 ;;
+    -y|--yes) ASSUME_YES=1; ADDONS_MODE="yes" ;;
     --deps) DEPS="yes" ;;
     --no-deps) DEPS="no" ;;
     --no-icons) ICONS=0 ;;
+    --addons) ADDONS_MODE="yes" ;;
+    --no-addons) ADDONS_MODE="no" ;;
     --home) shift; (($#)) || die "--home necesita una ruta"; TARGET_HOME="$1"; HOME_MODE=1 ;;
     --repo) shift; (($#)) || die "--repo necesita USER/REPO"; REPO="$1"
             ARCHIVE_URL="https://github.com/${REPO}/archive/${REF}.tar.gz" ;;
@@ -281,6 +287,77 @@ sync_wallpapers() {
   ok "Wallpapers sincronizados en $(pretty "$dest") (${count} archivos)"
 }
 
+# -----------------------------------------------------------------------------
+# Complementos opcionales instalados por curl (shell-workflow, omninvim).
+# Se baja el repo completo porque sus scripts leen archivos junto a ellos y
+# hacen read: por eso se ejecutan con /dev/tty en lugar de usar stdin (que en
+# una instalación por curl ya es el propio install.sh).
+# -----------------------------------------------------------------------------
+ADDONS=(
+  "shell-workflow|Maurux01/shell-workflow|install.sh|--only=tmux,starship,cava,fastfetch,bashrc,randomizer"
+  "omninvim|Maurux01/omninvim|script.sh|"
+)
+
+addon_tty_ok() { (: < /dev/tty) 2>/dev/null; }
+
+install_addon() {
+  local name="$1" repo="$2" script="$3" flags="$4" reply dir unpack extracted tty_in=/dev/null
+  local -a addon_flags=() addon_env=(HOME="$TARGET_HOME")
+
+  if [[ "$ADDONS_MODE" == "no" ]]; then
+    info "$name: omitido (--no-addons)"
+    return 0
+  fi
+  if [[ "$ADDONS_MODE" == "ask" ]]; then
+    if ! addon_tty_ok; then
+      warn "Sin terminal: $name omitido (usa --addons o I3DOTS_ADDONS=yes)"
+      return 0
+    fi
+    printf '¿Instalar %s? [s/N] ' "$name" > /dev/tty || return 0
+    IFS= read -r reply < /dev/tty || reply=""
+    if [[ ! "$reply" =~ ^[sSyY] ]]; then
+      info "$name: omitido"
+      return 0
+    fi
+  fi
+
+  if (( DRY_RUN )); then
+    info "[simulación] $name desde https://github.com/${repo} (${script}) ${flags}"
+    return 0
+  fi
+  command -v curl >/dev/null 2>&1 || { warn "curl no disponible; $name omitido"; return 0; }
+  command -v tar  >/dev/null 2>&1 || { warn "tar no disponible; $name omitido"; return 0; }
+  if addon_tty_ok; then
+    tty_in=/dev/tty
+  fi
+
+  dir="$TMP_DIR/addon-$name"
+  unpack="$dir/unpack"
+  mkdir -p -- "$unpack"
+  info "Descargando $name desde ${repo}"
+  curl -fsSL --retry 3 "https://github.com/${repo}/archive/refs/heads/main.tar.gz" \
+    -o "$dir/src.tar.gz" || { warn "No se pudo descargar $name"; return 0; }
+  tar -xzf "$dir/src.tar.gz" -C "$unpack" \
+    || { warn "No se pudo descomprimir $name"; return 0; }
+  extracted="$(find "$unpack" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+  if [[ -z "$extracted" || ! -f "$extracted/$script" ]]; then
+    warn "No encontré $script en el archivo de $name"
+    return 0
+  fi
+
+  if [[ -n "$flags" ]]; then
+    read -ra addon_flags <<< "$flags"
+  fi
+  if (( HOME_MODE )); then
+    addon_env+=(XDG_CONFIG_HOME="$TARGET_HOME/.config" XDG_DATA_HOME="$TARGET_HOME/.local/share")
+  fi
+  if "${addon_env[@]}" bash "$extracted/$script" "${addon_flags[@]}" < "$tty_in"; then
+    ok "$name instalado"
+  else
+    warn "$name terminó con errores; continúo con i3dots"
+  fi
+}
+
 install_dependencies() {
   if [[ "$DEPS" == "ask" && $ASSUME_YES -eq 0 && ! -t 0 ]]; then
     warn "stdin no interactivo: no se instalarán paquetes. Usa --deps o --no-deps."
@@ -365,6 +442,11 @@ install_dependencies() {
 info "Destino: $TARGET_HOME · enlaces: $LINKER"
 install_dependencies
 sync_wallpapers
+
+for addon_entry in "${ADDONS[@]}"; do
+  IFS='|' read -r addon_name addon_repo addon_script addon_flags <<< "$addon_entry"
+  install_addon "$addon_name" "$addon_repo" "$addon_script" "$addon_flags"
+done
 
 if (( DRY_RUN )); then
   BACKUP_ROOT="$BACKUPS_DIR/$STAMP"

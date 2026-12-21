@@ -18,6 +18,14 @@ Los wallpapers **no se guardan en este repo**: se descargan con `curl` desde
 [Maurux01/wallapapers4rice](https://github.com/Maurux01/wallapapers4rice)
 durante la instalación y se pueden rotar con `Super + W`.
 
+Al final de la instalación se pregunta (una vez por complemento) si quieres
+instalar [shell-workflow](https://github.com/Maurux01/shell-workflow) y
+[omninvim](https://github.com/Maurux01/omninvim). Ambos se bajan por `curl` y
+se ejecutan desde su repo extraído. A `shell-workflow` se le pasa
+`--only=tmux,starship,cava,fastfetch,bashrc,randomizer` para que **no pise
+`~/.config/kitty/kitty.conf`**, que i3dots ya gestiona con Stow. `omninvim`
+instala/sincroniza Neovim y sus LSP; puede tardar varios minutos.
+
 ---
 
 ## Instalación en un comando
@@ -66,6 +74,8 @@ para forzar la instalación o `--no-deps` para omitirla.
 | `--deps` | Fuerza la instalación de dependencias (por `curl` ya viene activo) |
 | `--no-deps` | No instala ni pregunta por paquetes |
 | `--no-icons` | No aplica iconos/carpetas Catppuccin (Papirus) |
+| `--addons` | Instala shell-workflow y omninvim sin preguntar |
+| `--no-addons` | No instala ni pregunta por los complementos |
 | `--home DIR` | Instala en otro `$HOME` (pruebas) |
 | `--repo USER/REPO` | Repositorio a descargar, o ruta local (por defecto `Maurux01/i3dots`) |
 | `--ref REF` | Rama o tag distinto de `main` |
@@ -74,8 +84,11 @@ para forzar la instalación o `--no-deps` para omitirla.
 
 Variables: `I3DOTS_REPO`, `I3DOTS_REF`, `I3DOTS_ARCHIVE_URL`,
 `I3DOTS_LINKER=stow|manual`, `I3DOTS_WALLPAPERS_REPO`,
-`I3DOTS_WALLPAPERS_REF`, `I3DOTS_WALLPAPERS_ARCHIVE_URL` y
-`XDG_DATA_HOME`.
+`I3DOTS_WALLPAPERS_REF`, `I3DOTS_WALLPAPERS_ARCHIVE_URL`,
+`I3DOTS_ADDONS=ask|yes|no` y `XDG_DATA_HOME`.
+
+Sin terminal (por ejemplo en CI), la pregunta de complementos se omite con un
+aviso; usa `--addons` o `I3DOTS_ADDONS=yes` para forzarlos.
 
 Prueba aislada:
 
