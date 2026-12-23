@@ -232,8 +232,9 @@ Tras editar cualquier config: `i3-msg reload` y `~/.config/polybar/launch.sh`.
 ## Solución de problemas
 
 - **Polybar no aparece**: revisa `~/.cache/polybar.log` y `xrandr --query`.
-  `launch.sh` lanza una sola barra en el monitor principal; no hay barra
-  duplicada ni conflicto de systray.
+  `launch.sh` lanza una barra por monitor conectado; si no detecta ninguno,
+  usa la detección automática de Polybar. El systray solo se muestra en el
+  monitor principal para evitar conflictos.
 - **Sin sonido en la barra**: instala `pipewire-pulse`.
 - **Glifos raros**: `fc-match monospace` debe devolver `JetBrainsMono Nerd Font`.
 - **Carpetas sin colorear**: instala `papirus-icon-theme` y
