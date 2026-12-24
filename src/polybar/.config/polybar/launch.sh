@@ -10,37 +10,19 @@ done
 LOG="${XDG_CACHE_HOME:-$HOME/.cache}/polybar.log"
 mkdir -p -- "$(dirname -- "$LOG")"
 
-detect_os_icon() {
-  local id="" id_like=""
-  if [[ -r /etc/os-release ]]; then
-    # shellcheck disable=SC1091
-    . /etc/os-release
-    id="${ID:-}"
-    id_like="${ID_LIKE:-}"
-  fi
-
-  case " ${id} ${id_like} " in
-    *" arch "*)     printf '' ;;
-    *" debian "*)   printf '' ;;
-    *" ubuntu "*)   printf '' ;;
-    *" fedora "*)   printf '' ;;
-    *" manjaro "*)  printf '' ;;
-    *" linuxmint "*|*" mint "*) printf '󰣭' ;;
-    *" endeavouros "*) printf '' ;;
-    *" pop "*)      printf '' ;;
-    *" opensuse "*|*" suse "*) printf '' ;;
-    *" nixos "*)    printf '' ;;
-    *" kali "*)     printf '' ;;
-    *" gentoo "*)   printf '' ;;
-    *" void "*)     printf '' ;;
-    *" alpine "*)   printf '' ;;
-    *" rhel "*|*" centos "*|*" rocky "*|*" almalinux "*) printf '' ;;
-    *)              printf '' ;;
-  esac
-}
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 export POLYBAR_OS_ICON
-POLYBAR_OS_ICON="$(detect_os_icon)"
+# Permite override manual: POLYBAR_OS_ICON="" ~/.config/polybar/launch.sh
+if [[ -z "${POLYBAR_OS_ICON:-}" ]]; then
+  if [[ -x "$SCRIPT_DIR/os-icon.sh" ]]; then
+    POLYBAR_OS_ICON="$("$SCRIPT_DIR/os-icon.sh")"
+  elif [[ -x "${XDG_CONFIG_HOME:-$HOME/.config}/polybar/os-icon.sh" ]]; then
+    POLYBAR_OS_ICON="$("${XDG_CONFIG_HOME:-$HOME/.config}/polybar/os-icon.sh")"
+  else
+    POLYBAR_OS_ICON=""
+  fi
+fi
 
 mapfile -t monitors < <(xrandr --query 2>/dev/null | awk '/ connected/{print $1}')
 if [[ ${#monitors[@]} -eq 0 ]]; then
