@@ -2,6 +2,11 @@
 backups/
 *.log
 
+# Editores / temporales
+*.swp
+*.swo
+*~
+
 # Sistema operativo
 .DS_Store
 Thumbs.db

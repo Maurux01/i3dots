@@ -168,7 +168,9 @@ instalación vive en `~/.local/share/i3dots-state/` (separado del checkout).
 Paquetes requeridos: los de [`packages/essential.txt`](packages/essential.txt)
 en Arch o [`packages/apt.txt`](packages/apt.txt) en Debian/Ubuntu/Pop!_OS.
 Opcionales: [`packages/aur.txt`](packages/aur.txt) o
-[`packages/apt-extra.txt`](packages/apt-extra.txt). Polybar >= 3.7 (módulo
+[`packages/apt-extra.txt`](packages/apt-extra.txt). Herramientas CLI de coder
+(opcionales): [`packages/dev.txt`](packages/dev.txt) /
+[`packages/apt-dev.txt`](packages/apt-dev.txt). Polybar >= 3.7 (módulo
 `internal/tray`).
 
 Instalación manual en Arch:
@@ -197,26 +199,38 @@ Modificador: **Super**. `Mod1` = Alt.
 | Teclas | Acción |
 | --- | --- |
 | `Super + Enter` / `Shift + Enter` | kitty / kitty en `$HOME` |
-| `Super + E`, `Super + B` | Nemo, Brave |
+| `Super + E`, `Super + B` | File manager (nemo/thunar/...), Brave |
+| `Super + D`, `Alt + Tab` | rofi: apps / ventanas |
+| `Super + G` | rofi: abrir proyecto git en kitty |
 | `Super + V` | Historial del portapapeles (cliphist + rofi) |
+| `Super + O`, `Super + P`, `Super + W`, `Super + X` | SSH, calc, wallpaper, energía |
 | `Super + N`, `Print` | flameshot: área anotable |
 | `Super + Shift + N` | flameshot: área con retardo de 3 s |
 | `Super + M`, `Shift + Print` | flameshot: pantalla completa al portapapeles |
 | `Super + Shift + M` | flameshot: pantalla completa a `~/Pictures/Screenshots/` |
-| `Super + D`, `Alt + Tab` | rofi: apps / ventanas |
-| `Super + O`, `Super + P`, `Super + W`, `Super + X` | SSH, calc, wallpaper, energía |
+| `Super + Shift + O` | Layout de monitores (xrandr + rofi) |
+| `Super + F1` | Cheatsheet de keybinds |
+| `Super + Shift + T` | Nota rápida (`~/Documents/notes/inbox.md`) |
+| `Super + Shift + F` | Modo foco (pausa/reactiva notificaciones) |
 | `Super + Shift + L` | Bloquear |
 | `Super + [1..9,0]` / `Shift + ...` | Ir / mover a workspace |
-| `Super + H`, `Super + Shift + V`, `F`, `R`, `Space`, `Shift + Space` | Splits, fullscreen, resize, foco, floating |
-| `Super + Shift + C/R/E` | Reload, restart, salir |
+| `Super + H`, `Super + Shift + V` | Split horizontal / vertical |
+| `Super + F`, `Super + R`, `Super + Space`, `Super + Shift + Space` | Fullscreen, resize, foco, floating |
+| `Super + minus` / `Super + Shift + minus` | Scratchpad: mostrar / mover ventana |
+| `Super + BackSpace` | Cerrar notificación (dunst) |
+| `Super + Shift + BackSpace` | Historial de notificaciones (dunst) |
+| `Super + Ctrl + BackSpace` | Pausar/reactivar notificaciones |
+| `Super + Shift + C/R/E` | Reload i3, restart i3, salir |
 | `XF86Audio*`, `XF86MonBrightness*` | Volumen, mute, media, brillo |
 
 ---
 
 ## Personalización
 
-- Terminal, navegador y gestor: variables `$terminal`, `$browser`, `$filemanager`
-  en `src/i3/.config/i3/config`.
+- Terminal, navegador y gestor: variables `$terminal`, `$browser` y
+  `$filemanager` en `src/i3/.config/i3/config` (`$filemanager` usa
+  `~/.local/bin/open-filemanager.sh` y detecta nemo/thunar/nautilus/pcmanfm).
+- Diagnóstico rápido: `~/.local/bin/i3dots-doctor.sh` (dependencias y estado).
 - Colores: variables Catppuccin en i3, `[colors]` de Polybar y paleta de kitty.
 - Wallpapers: se bajan del repo externo en la instalación; usa `Super + W` para elegir, o `~/.local/bin/wallpaper-picker.sh --sync|--random|--next|--prev`.
 - Batería: ajusta `BAT1`/`ACAD` en `[module/battery]` del Polybar config según
@@ -228,11 +242,14 @@ Modificador: **Super**. `Mod1` = Alt.
   en cliphist; `Super + V` abre el historial en rofi (`Alt + d` borra la
   entrada, `Alt + Shift + d` vacía todo). Ajusta límites en
   `~/.config/cliphist/config`.
-- Capturas: **flameshot** (mejor opción para X11 por anotación, retardo y
-  copia al portapapeles). `~/.local/bin/screenshot.sh {area|full|delay|save}`.
+- Capturas: **flameshot** (X11, anotación/retardo/clipboard). `~/.local/bin/screenshot.sh {area|full|delay|save}`.
   Las capturas al portapapeles también quedan en el historial de cliphist.
+- Monitores: `Super + Shift + O` abre layouts rápidos (`xrandr`) y relanza Polybar.
+- Proyectos: `Super + G` busca repos git en `~/Documentos|Projects|dev|work|src` y abre kitty ahí.
+- Scratchpad: `Super + minus` / `Super + Shift + minus` (terminal/ventana rápida).
+- Notificaciones: `dunstctl` por keybind (cerrar/historial/pausar) y modo foco (`Super + Shift + F`).
 - Launcher: **rofi** es el único menú (`Super + D`, `Alt + Tab`, `Super + V`,
-  menú de la barra); no se instala ni configura wofi.
+  `Super + G`, menú de la barra); no se instala ni configura wofi.
 - Fuentes: `JetBrainsMono Nerd Font` se fija como `monospace` en
   `src/fontconfig/.config/fontconfig/fonts.conf`. Tras cambiarla: `fc-cache -f`.
 - Iconos: `I3DOTS_ACCENT=blue I3DOTS_FLAVOR=latte ~/.local/bin/apply-icons.sh`.
@@ -249,6 +266,12 @@ Tras editar cualquier config: `i3-msg reload` y `~/.config/polybar/launch.sh`.
   usa la detección automática de Polybar. El systray solo se muestra en el
   monitor principal para evitar conflictos.
 - **Sin sonido en la barra**: instala `pipewire-pulse`.
+- **Sin notificaciones de scripts**: instala `libnotify-bin` (Debian) o
+  `libnotify` (Arch); los scripts usan fallback a `dunstify`.
+- **`Super+E` no abre nada**: instala `nemo` o `thunar`, o define
+  `FILEMANAGER=thunar`.
+- **Portapapeles vacío**: verifica `pgrep -af cliphist-watch` y que exista
+  `~/.local/bin/cliphist-watch.sh`; instala `xclip` + `cliphist`.
 - **Glifos raros**: `fc-match monospace` debe devolver `JetBrainsMono Nerd Font`.
 - **Carpetas sin colorear**: instala `papirus-icon-theme` y
   `papirus-folders-catppuccin-git` (AUR), luego ejecuta `~/.local/bin/apply-icons.sh`.

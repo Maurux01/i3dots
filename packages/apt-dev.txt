@@ -1,0 +1,10 @@
+# i3dots · herramientas CLI para flujo coder (opcional, Debian/Ubuntu)
+fzf
+fd-find
+ripgrep
+jq
+bat
+eza
+zoxide
+direnv
+tmux

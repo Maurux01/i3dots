@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    command notify-send "$@" 2>/dev/null || true
+  elif command -v dunstify >/dev/null 2>&1; then
+    command dunstify "$@" 2>/dev/null || true
+  fi
+}
 # Calculadora minimalista: rofi + bc, copia el resultado al portapapeles.
 set -euo pipefail
 
@@ -11,15 +19,15 @@ expression="$(rofi -dmenu -i -p '= ')"
 
 # Solo números, operadores y paréntesis: evita pasar texto arbitrario a bc.
 if [[ ! "$expression" =~ ^[0-9eE.+*/%()\ -]+$ ]]; then
-  notify-send "Calc" "Expresión no válida" 2>/dev/null || true
+  notify "Calc" "Expresión no válida" 2>/dev/null || true
   exit 1
 fi
 
 result="$(bc -l <<< "$expression" 2>/dev/null)" || {
-  notify-send "Calc" "No se pudo calcular" 2>/dev/null || true
+  notify "Calc" "No se pudo calcular" 2>/dev/null || true
   exit 1
 }
 
 printf '%s\n' "$result" | xclip -selection clipboard
-notify-send "Calc" "$expression = $result" 2>/dev/null || true
+notify "Calc" "$expression = $result" 2>/dev/null || true
 printf '%s\n' "$result"

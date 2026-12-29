@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    command notify-send "$@" 2>/dev/null || true
+  elif command -v dunstify >/dev/null 2>&1; then
+    command dunstify "$@" 2>/dev/null || true
+  fi
+}
 # i3dots · capturas de pantalla con flameshot (X11).
 #   area  → selección de área con anotación (por defecto)
 #   full  → pantalla completa al portapapeles (se guarda en el historial)
@@ -9,7 +17,7 @@ set -euo pipefail
 mode="${1:-area}"
 
 if ! command -v flameshot >/dev/null 2>&1; then
-  notify-send -u low "Captura" "Falta instalar: flameshot" 2>/dev/null || true
+  notify -u low "Captura" "Falta instalar: flameshot" 2>/dev/null || true
   echo "Falta instalar: flameshot" >&2
   exit 1
 fi
@@ -20,7 +28,7 @@ case "$mode" in
     ;;
   full)
     flameshot full -c
-    notify-send -u low "Captura" "Pantalla completa copiada al portapapeles" 2>/dev/null || true
+    notify -u low "Captura" "Pantalla completa copiada al portapapeles" 2>/dev/null || true
     ;;
   delay)
     flameshot gui --delay 3000
@@ -30,7 +38,7 @@ case "$mode" in
     mkdir -p -- "$dir"
     file="$dir/$(date +%Y%m%d-%H%M%S).png"
     flameshot full -p "$file"
-    notify-send -u low "Captura" "Guardada en $file" 2>/dev/null || true
+    notify -u low "Captura" "Guardada en $file" 2>/dev/null || true
     ;;
   *)
     echo "Uso: ${0##*/} {area|full|delay|save}" >&2

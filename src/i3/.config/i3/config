@@ -36,7 +36,8 @@ set $mod Mod4
 
 set $terminal    kitty
 set $browser     brave
-set $filemanager nemo
+# Usa un wrapper para elegir el file manager disponible (nemo/thunar/...).
+set $filemanager ~/.local/bin/open-filemanager.sh
 
 font pango:JetBrainsMono Nerd Font 10
 
@@ -56,6 +57,8 @@ for_window [class="gnome-calculator"] floating enable
 for_window [class="Galculator"] floating enable
 for_window [class="FileRoller"] floating enable
 for_window [class="org.gnome.FileRoller"] floating enable
+for_window [class="Pavucontrol"] floating enable
+for_window [title="i3dots-note"] floating enable, resize set 1000 700, move position center
 
 # -----------------------------------------------------------------------------
 # Autostart (sin compositor)
@@ -66,6 +69,9 @@ exec_always --no-startup-id sh -lc 'dir="${XDG_CONFIG_HOME:-$HOME/.config}/wallp
 exec --no-startup-id dunst
 exec --no-startup-id sh -c 'for agent in /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 /usr/libexec/polkit-gnome-authentication-agent-1; do [ -x "$agent" ] && exec "$agent"; done'
 exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork --color=1e1e2e
+exec --no-startup-id sh -lc 'command -v nm-applet >/dev/null 2>&1 && nm-applet'
+exec --no-startup-id sh -lc 'command -v blueman-applet >/dev/null 2>&1 && blueman-applet'
+
 
 # -----------------------------------------------------------------------------
 # Aplicaciones
@@ -85,16 +91,20 @@ bindsym Ctrl+Shift+Escape exec --no-startup-id $terminal -e htop
 bindsym $mod+q           kill
 
 # -----------------------------------------------------------------------------
-# Rofi
+# Rofi / menús
 # -----------------------------------------------------------------------------
 bindsym $mod+v       exec --no-startup-id ~/.local/bin/rofi-clipboard.sh
 bindsym $mod+d       exec --no-startup-id rofi -show drun
 bindsym $mod+o       exec --no-startup-id ~/.local/bin/rofi-ssh.sh
+bindsym $mod+g       exec --no-startup-id ~/.local/bin/rofi-projects.sh
 bindsym $mod+p       exec --no-startup-id ~/.local/bin/rofi-calc.sh
 bindsym $mod+w       exec --no-startup-id ~/.local/bin/wallpaper-picker.sh
 bindsym Mod1+Tab     exec --no-startup-id rofi -show window
 bindsym $mod+x       exec --no-startup-id ~/.local/bin/powermenu.sh
 bindsym $mod+Shift+l exec --no-startup-id ~/.local/bin/lock.sh
+bindsym $mod+Shift+o exec --no-startup-id ~/.local/bin/monitor-layout.sh menu
+bindsym $mod+F1      exec --no-startup-id ~/.local/bin/rofi-cheatsheet.sh
+bindsym $mod+Shift+t exec --no-startup-id ~/.local/bin/quick-note.sh
 
 # -----------------------------------------------------------------------------
 # Media / brillo
@@ -108,6 +118,14 @@ bindsym XF86AudioNext        exec --no-startup-id playerctl next
 bindsym XF86AudioPrev        exec --no-startup-id playerctl previous
 bindsym XF86MonBrightnessUp   exec --no-startup-id brightnessctl set 5%+
 bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 5%-
+
+# -----------------------------------------------------------------------------
+# Notificaciones / modo foco
+# -----------------------------------------------------------------------------
+bindsym $mod+BackSpace       exec --no-startup-id ~/.local/bin/dunst-toggle.sh close
+bindsym $mod+Shift+BackSpace exec --no-startup-id ~/.local/bin/dunst-toggle.sh history
+bindsym $mod+Ctrl+BackSpace  exec --no-startup-id ~/.local/bin/dunst-toggle.sh toggle-pause
+bindsym $mod+Shift+f         exec --no-startup-id ~/.local/bin/focus-mode.sh
 
 # -----------------------------------------------------------------------------
 # Navegación y contenedores
@@ -130,6 +148,10 @@ bindsym $mod+Shift+space floating toggle
 bindsym $mod+space focus mode_toggle
 bindsym $mod+a focus parent
 bindsym $mod+r mode "resize"
+
+# Scratchpad (terminal/notas rápidas sin perder contexto)
+bindsym $mod+minus       scratchpad show
+bindsym $mod+Shift+minus move scratchpad
 
 # -----------------------------------------------------------------------------
 # Workspaces
