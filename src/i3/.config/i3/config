@@ -61,6 +61,7 @@ for_window [class="org.gnome.FileRoller"] floating enable
 # Autostart (sin compositor)
 # -----------------------------------------------------------------------------
 exec_always --no-startup-id ~/.config/polybar/launch.sh
+exec_always --no-startup-id ~/.local/bin/cliphist-watch.sh
 exec_always --no-startup-id sh -lc 'dir="${XDG_CONFIG_HOME:-$HOME/.config}/wallpapers"; state="${XDG_STATE_HOME:-$HOME/.local/state}/i3dots/current-wallpaper"; choice=""; if [ -f "$state" ]; then choice="$(cat "$state" 2>/dev/null || true)"; fi; if [ -z "$choice" ] || [ ! -f "$dir/$choice" ]; then choice="$(find "$dir" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) | sed "s#^$dir/##" | sort | head -n 1)"; fi; [ -n "$choice" ] && feh --bg-fill "$dir/$choice"'
 exec --no-startup-id dunst
 exec --no-startup-id sh -c 'for agent in /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 /usr/libexec/polkit-gnome-authentication-agent-1; do [ -x "$agent" ] && exec "$agent"; done'
@@ -73,15 +74,20 @@ bindsym $mod+Return      exec --no-startup-id $terminal
 bindsym $mod+Shift+Return exec --no-startup-id $terminal --working-directory=~
 bindsym $mod+e           exec --no-startup-id $filemanager
 bindsym $mod+b           exec --no-startup-id $browser
-bindsym $mod+n           exec --no-startup-id flameshot gui
-bindsym $mod+m           exec --no-startup-id flameshot full
-bindsym Shift+Print      exec --no-startup-id flameshot full
+# Capturas de pantalla (flameshot vía ~/.local/bin/screenshot.sh)
+bindsym $mod+n           exec --no-startup-id ~/.local/bin/screenshot.sh area
+bindsym $mod+Shift+n     exec --no-startup-id ~/.local/bin/screenshot.sh delay
+bindsym $mod+m           exec --no-startup-id ~/.local/bin/screenshot.sh full
+bindsym $mod+Shift+m     exec --no-startup-id ~/.local/bin/screenshot.sh save
+bindsym Print            exec --no-startup-id ~/.local/bin/screenshot.sh area
+bindsym Shift+Print      exec --no-startup-id ~/.local/bin/screenshot.sh full
 bindsym Ctrl+Shift+Escape exec --no-startup-id $terminal -e htop
 bindsym $mod+q           kill
 
 # -----------------------------------------------------------------------------
 # Rofi
 # -----------------------------------------------------------------------------
+bindsym $mod+v       exec --no-startup-id ~/.local/bin/rofi-clipboard.sh
 bindsym $mod+d       exec --no-startup-id rofi -show drun
 bindsym $mod+o       exec --no-startup-id ~/.local/bin/rofi-ssh.sh
 bindsym $mod+p       exec --no-startup-id ~/.local/bin/rofi-calc.sh
@@ -116,8 +122,9 @@ bindsym $mod+Shift+Down  move down
 bindsym $mod+Shift+Up    move up
 bindsym $mod+Shift+Right move right
 
-bindsym $mod+h split h
-bindsym $mod+v split v
+bindsym $mod+h     split h
+# $mod+v se reservó para el historial del portapapeles.
+bindsym $mod+Shift+v split v
 bindsym $mod+f fullscreen toggle
 bindsym $mod+Shift+space floating toggle
 bindsym $mod+space focus mode_toggle

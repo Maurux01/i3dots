@@ -1,0 +1,5 @@
+# i3dots · cliphist (historial del portapapeles)
+max-items 500
+max-dedupe-search 200
+# Permite guardar capturas PNG sin recortarlas (por defecto 5MB).
+max-store-size 10MiB

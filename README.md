@@ -4,8 +4,9 @@
 [![i3](https://img.shields.io/badge/i3wm-556677?style=for-the-badge&logo=i3wm&logoColor=white)](https://i3wm.org/)
 [![MIT](https://img.shields.io/badge/MIT-cba6f7?style=for-the-badge)](LICENSE)
 
-**Dotfiles modulares para i3wm con kitty, una sola barra Polybar y un solo
-launcher (rofi).** Sin compositor, sin blur y sin animaciones. Paleta
+**Dotfiles modulares para i3wm con kitty, Polybar en cada monitor, historial de
+portapapeles (cliphist) y un solo launcher (rofi).** Sin compositor, sin blur y
+sin animaciones. Paleta
 [Catppuccin Mocha](https://catppuccin.com/) en i3, kitty, rofi, dunst, polybar y
 wallpaper, con JetBrains Mono Nerd Font.
 
@@ -146,7 +147,8 @@ Cada subdirectorio de `src/` es un paquete Stow que replica rutas relativas a
 | --- | --- |
 | `src/i3/` | `~/.config/i3/config` |
 | `src/kitty/` | `~/.config/kitty/kitty.conf` |
-| `src/polybar/` | `~/.config/polybar/{config.ini,launch.sh}` (una sola barra) |
+| `src/polybar/` | `~/.config/polybar/{config.ini,launch.sh,os-icon.sh}` (una barra por monitor) |
+| `src/cliphist/` | `~/.config/cliphist/config` (historial del portapapeles) |
 | `src/rofi/` | `~/.config/rofi/config.rasi` (único launcher; no se instala wofi) |
 | `src/dunst/` | `~/.config/dunst/dunstrc` |
 | `src/gtk-3.0/`, `src/gtk-4.0/` | `~/.config/gtk-*/settings.ini` |
@@ -196,12 +198,16 @@ Modificador: **Super**. `Mod1` = Alt.
 | --- | --- |
 | `Super + Enter` / `Shift + Enter` | kitty / kitty en `$HOME` |
 | `Super + E`, `Super + B` | Nemo, Brave |
-| `Super + N`, `Super + M`, `Shift + Print` | flameshot (área / pantalla) |
+| `Super + V` | Historial del portapapeles (cliphist + rofi) |
+| `Super + N`, `Print` | flameshot: área anotable |
+| `Super + Shift + N` | flameshot: área con retardo de 3 s |
+| `Super + M`, `Shift + Print` | flameshot: pantalla completa al portapapeles |
+| `Super + Shift + M` | flameshot: pantalla completa a `~/Pictures/Screenshots/` |
 | `Super + D`, `Alt + Tab` | rofi: apps / ventanas |
 | `Super + O`, `Super + P`, `Super + W`, `Super + X` | SSH, calc, wallpaper, energía |
 | `Super + Shift + L` | Bloquear |
 | `Super + [1..9,0]` / `Shift + ...` | Ir / mover a workspace |
-| `Super + H/V`, `F`, `R`, `Space`, `Shift + Space` | Splits, fullscreen, resize, foco, floating |
+| `Super + H`, `Super + Shift + V`, `F`, `R`, `Space`, `Shift + Space` | Splits, fullscreen, resize, foco, floating |
 | `Super + Shift + C/R/E` | Reload, restart, salir |
 | `XF86Audio*`, `XF86MonBrightness*` | Volumen, mute, media, brillo |
 
@@ -215,11 +221,18 @@ Modificador: **Super**. `Mod1` = Alt.
 - Wallpapers: se bajan del repo externo en la instalación; usa `Super + W` para elegir, o `~/.local/bin/wallpaper-picker.sh --sync|--random|--next|--prev`.
 - Batería: ajusta `BAT1`/`ACAD` en `[module/battery]` del Polybar config según
   `/sys/class/power_supply`.
-- Barra: se lanza **una sola** vez en el monitor `primary` (o en el primero
-  conectado). Para cambiar el monitor, edita
-  `src/polybar/.config/polybar/launch.sh`.
-- Launcher: **rofi** es el único menú (`Super + D`, `Alt + Tab`, menú de la
-  barra); no se instala ni configura wofi.
+- Barra: `launch.sh` lanza **una barra por monitor conectado**; el systray queda
+  solo en el monitor `primary`. El ícono de distro se detecta con
+  `~/.config/polybar/os-icon.sh` (override con `POLYBAR_OS_ICON=""`).
+- Portapapeles: `cliphist-watch.sh` guarda texto e imágenes del portapapeles X11
+  en cliphist; `Super + V` abre el historial en rofi (`Alt + d` borra la
+  entrada, `Alt + Shift + d` vacía todo). Ajusta límites en
+  `~/.config/cliphist/config`.
+- Capturas: **flameshot** (mejor opción para X11 por anotación, retardo y
+  copia al portapapeles). `~/.local/bin/screenshot.sh {area|full|delay|save}`.
+  Las capturas al portapapeles también quedan en el historial de cliphist.
+- Launcher: **rofi** es el único menú (`Super + D`, `Alt + Tab`, `Super + V`,
+  menú de la barra); no se instala ni configura wofi.
 - Fuentes: `JetBrainsMono Nerd Font` se fija como `monospace` en
   `src/fontconfig/.config/fontconfig/fonts.conf`. Tras cambiarla: `fc-cache -f`.
 - Iconos: `I3DOTS_ACCENT=blue I3DOTS_FLAVOR=latte ~/.local/bin/apply-icons.sh`.

@@ -6,6 +6,7 @@ rofi
 dunst
 feh
 flameshot
+cliphist
 nemo
 bc
 xclip
