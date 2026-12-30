@@ -41,17 +41,31 @@ sync_lock_cache() {
   local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/i3dots"
   local cache_png="$cache_dir/lockscreen.png"
   local cache_src="$cache_dir/lockscreen.source"
+  local base="$cache_dir/lockscreen-base.png"
+  local lock_text="Introduce la contraseña"
+  local lock_version="v2"
   mkdir -p -- "$cache_dir"
-  if command -v magick >/dev/null 2>&1; then
+
+  local font=""
+  for f in /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/dejavu/DejaVuSans.ttf /usr/share/fonts/TTF/DejaVuSans.ttf; do
+    [[ -f "$f" ]] && font="$f" && break
+  done
+
+  if command -v ffmpeg >/dev/null 2>&1; then
+    ffmpeg -loglevel error -y -i "$src" -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080" "$base" 2>/dev/null || true
+    if [[ -n "$font" && -f "$base" ]]; then
+      ffmpeg -loglevel error -y -i "$base" -vf "colorbalance=bs=-0.1:bm=-0.1:bh=-0.1,drawtext=fontfile='${font}':text='${lock_text}':fontcolor=0xCDD6F4:fontsize=52:x=(w-text_w)/2:y=(h-text_h)/2-140:shadowcolor=0x1E1E2E@0.8:shadowx=2:shadowy=2" "$cache_png" 2>/dev/null || cp -f -- "$base" "$cache_png"
+    elif [[ -f "$base" ]]; then
+      cp -f -- "$base" "$cache_png"
+    fi
+  elif command -v magick >/dev/null 2>&1; then
     magick "$src" -resize 1920x1080^ -gravity center -extent 1920x1080 PNG24:"$cache_png" 2>/dev/null || true
   elif command -v convert >/dev/null 2>&1; then
     convert "$src" -resize 1920x1080^ -gravity center -extent 1920x1080 PNG24:"$cache_png" 2>/dev/null || true
-  elif command -v ffmpeg >/dev/null 2>&1; then
-    ffmpeg -loglevel error -y -i "$src" -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080" "$cache_png" 2>/dev/null || true
   else
     case "$src" in *.png|*.PNG) cp -f -- "$src" "$cache_png" 2>/dev/null || true ;; esac
   fi
-  printf '%s\n' "$src" > "$cache_src" 2>/dev/null || true
+  printf '%s\n' "${lock_version}|${src}|${lock_text}" > "$cache_src" 2>/dev/null || true
 }
 
 sync_boot_wallpaper() {
