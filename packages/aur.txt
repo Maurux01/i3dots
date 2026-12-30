@@ -8,3 +8,6 @@ papirus-icon-theme               # tema de iconos del sistema (está en extra)
 papirus-folders-catppuccin-git   # colores Catppuccin para las carpetas de Papirus (AUR)
 catppuccin-gtk-theme-mocha       # tema GTK Catppuccin Mocha (AUR; Nemo y diálogos)
 brave-browser                    # navegador por defecto ($browser en i3/config) (AUR)
+network-manager-applet           # tray de red (nm-applet)
+blueman                          # tray Bluetooth
+arandr                           # configuración visual de monitores (xrandr)

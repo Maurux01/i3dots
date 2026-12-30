@@ -2,3 +2,6 @@
 # La fuente Nerd completa se puede añadir desde GitHub si se quieren los glifos.
 fonts-jetbrains-mono
 papirus-icon-theme
+network-manager-gnome
+blueman
+arandr
