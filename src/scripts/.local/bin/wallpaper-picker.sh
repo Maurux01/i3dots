@@ -41,7 +41,11 @@ apply_wallpaper() {
   feh --bg-fill "$wallpaper_dir/$rel"
   mkdir -p -- "$(dirname -- "$state_file")"
   printf '%s\n' "$rel" > "$state_file"
-  notify-send "Wallpaper" "$rel" 2>/dev/null || true
+  if command -v notify-send >/dev/null 2>&1; then
+    command notify-send -i "$wallpaper_dir/$rel" "Wallpaper" "$rel" 2>/dev/null || true
+  elif command -v dunstify >/dev/null 2>&1; then
+    command dunstify -i "$wallpaper_dir/$rel" "Wallpaper" "$rel" 2>/dev/null || true
+  fi
 }
 
 if [[ "${1:-}" == "--sync" ]]; then
@@ -89,7 +93,12 @@ case "${1:-}" in
     ;;
 esac
 
-choice="$(printf '%s\n' "${wallpapers[@]}" | rofi -dmenu -i -p 'wallpaper')"
+# Muestra miniaturas en rofi (requiere rofi con soporte de iconos en dmenu).
+choice="$(
+  for rel in "${wallpapers[@]}"; do
+    printf '%s\0icon\x1f%s\n' "$rel" "$wallpaper_dir/$rel"
+  done | rofi -dmenu -i -show-icons -p ' 󰸉 wallpaper ' -theme-str 'element-icon { size: 64px; } listview { lines: 8; }'
+)"
 [[ -n "$choice" ]] || exit 0
 
 apply_wallpaper "$choice"

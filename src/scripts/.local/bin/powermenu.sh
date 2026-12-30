@@ -1,19 +1,28 @@
 #!/usr/bin/env bash
-# Menú de energía con rofi.
+# Menú de energía con rofi (con iconos).
 set -euo pipefail
 
-options=(
-  "Bloquear"
-  "Cerrar sesión"
-  "Suspender"
-  "Hibernar"
-  "Reiniciar"
-  "Apagar"
-  "Modo café (toggle)"
-  "Night light (toggle)"
+entries=(
+  "Bloquear|system-lock-screen"
+  "Cerrar sesión|system-log-out"
+  "Suspender|system-suspend"
+  "Hibernar|system-hibernate"
+  "Reiniciar|system-reboot"
+  "Apagar|system-shutdown"
+  "Modo café (toggle)|caffeine"
+  "Night light (toggle)|weather-clear-night"
 )
 
-choice="$(printf '%s\n' "${options[@]}" | rofi -dmenu -i -p ' 󰐥 power ')"
+menu() {
+  local label icon
+  for entry in "${entries[@]}"; do
+    label="${entry%%|*}"
+    icon="${entry##*|}"
+    printf '%s\0icon\x1f%s\n' "$label" "$icon"
+  done
+}
+
+choice="$(menu | rofi -dmenu -i -show-icons -p ' 󰐥 power ' -theme-str 'element-icon { size: 28px; } listview { lines: 8; }')"
 [[ -n "$choice" ]] || exit 0
 
 case "$choice" in

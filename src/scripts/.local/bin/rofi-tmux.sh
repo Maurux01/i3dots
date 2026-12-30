@@ -9,12 +9,17 @@ need tmux
 term="${TERMINAL:-kitty}"
 sessions="$(tmux list-sessions -F '#{session_name}	#{session_windows} ventanas	#{?session_attached,adjunta,libre}' 2>/dev/null || true)"
 
-menu="__new__	+ Nueva sesión"
-if [[ -n "$sessions" ]]; then
-  menu+=$'\n'"$sessions"
-fi
+build_menu() {
+  if [[ -n "$sessions" ]]; then
+    while IFS= read -r line; do
+      [[ -n "$line" ]] || continue
+      printf '%s\0icon\x1f%s\n' "$line" "utilities-terminal"
+    done <<< "$sessions"
+  fi
+  printf '%s\0icon\x1f%s\n' "__new__	+ Nueva sesión" "list-add"
+}
 
-choice="$(printf '%s\n' "$menu" | rofi -dmenu -i -p ' 󰆍 tmux ' -display-columns 2 -display-column-separator $'\t' | cut -f1)"
+choice="$(build_menu | rofi -dmenu -i -show-icons -p ' 󰆍 tmux ' -display-columns 2 -display-column-separator $'\t' -theme-str 'element-icon { size: 24px; }' | cut -f1)"
 [[ -n "$choice" ]] || exit 0
 
 if [[ "$choice" == "__new__" ]]; then

@@ -42,8 +42,17 @@ fi
 choice="${1:-menu}"
 if [[ "$choice" == "menu" ]]; then
   need rofi
-  menu=$'auto\tAutomático (xrandr --auto)\nextend-right\tExtender (externa a la derecha)\nextend-left\tExtender (externa a la izquierda)\nmirror\tEspejar pantallas\nlaptop-only\tSolo laptop\nexternal-only\tSolo externa'
-  choice="$(printf '%b' "$menu" | rofi -dmenu -i -p ' 󰍹 pantalla ' -display-columns 2 -display-column-separator $'\t' | cut -f1)"
+  choice="$(
+    printf '%s\t%s\0icon\x1f%s\n' \
+      "auto" "Automático (xrandr --auto)" "video-display" \
+      "extend-right" "Extender (externa a la derecha)" "go-next" \
+      "extend-left" "Extender (externa a la izquierda)" "go-previous" \
+      "mirror" "Espejar pantallas" "edit-copy" \
+      "laptop-only" "Solo laptop" "computer-laptop" \
+      "external-only" "Solo externa" "video-display" \
+    | rofi -dmenu -i -show-icons -p ' 󰍹 pantalla ' -display-columns 2 -display-column-separator $'\t' -theme-str 'element-icon { size: 28px; }' \
+    | cut -f1
+  )"
 fi
 
 [[ -n "$choice" ]] || exit 0
