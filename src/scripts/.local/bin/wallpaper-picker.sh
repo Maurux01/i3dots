@@ -54,7 +54,7 @@ sync_lock_cache() {
   if command -v ffmpeg >/dev/null 2>&1; then
     ffmpeg -loglevel error -y -i "$src" -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080" "$base" 2>/dev/null || true
     if [[ -n "$font" && -f "$base" ]]; then
-      ffmpeg -loglevel error -y -i "$base" -vf "colorbalance=bs=-0.1:bm=-0.1:bh=-0.1,drawtext=fontfile='${font}':text='${lock_text}':fontcolor=0xCDD6F4:fontsize=52:x=(w-text_w)/2:y=40:shadowcolor=0x1E1E2E@0.8:shadowx=2:shadowy=2" "$cache_png" 2>/dev/null || cp -f -- "$base" "$cache_png"
+      ffmpeg -loglevel error -y -i "$base" -vf "colorbalance=bs=-0.1:bm=-0.1:bh=-0.1,drawtext=fontfile='${font}':text='${lock_text}':fontcolor=0xCDD6F4:fontsize=48:x=(w-text_w)/2:y=45:shadowcolor=0x1E1E2E@0.8:shadowx=2:shadowy=2" "$cache_png" 2>/dev/null || cp -f -- "$base" "$cache_png"
     elif [[ -f "$base" ]]; then
       cp -f -- "$base" "$cache_png"
     fi
