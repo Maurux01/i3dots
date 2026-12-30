@@ -126,6 +126,16 @@ install_grub_theme() {
   local bg_tmp="$tmp/grub-background.png"
   copy_wallpaper_as_png "$WALLPAPER" "$bg_tmp"
   "${sudo_cmd[@]}" cp -f -- "$bg_tmp" "$theme_dst/background.png"
+
+  # Quitar logo/cara de Catppuccin (mantener solo fondo y menú).
+  "${sudo_cmd[@]}" python3 - "$theme_dst/theme.txt" <<'PY'
+import re, sys
+path = sys.argv[1]
+t = open(path).read()
+t2 = re.sub(r'# Logo image\n\+ image \{.*?file = "logo.png".*?\}\n', '', t, flags=re.S)
+if t2 != t:
+    open(path, 'w').write(t2)
+PY
   ok "Tema GRUB copiado a $theme_dst"
 
   # Configurar /etc/default/grub
