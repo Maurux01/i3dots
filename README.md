@@ -144,13 +144,15 @@ Si la instalación fue por `curl`, borra `~/.local/share/i3dots` después de lim
 - **Proyectos:** `Super + G` busca repos git (`~/Documentos|Projects|dev|work|src`) y abre el seleccionado en Kitty.
 - **Scratchpad:** `Super + minus` muestra/oculta; `Super + Shift + minus` envía la ventana actual al scratchpad.
 - **Portapapeles:** `Super + V` historial con rofi (`Alt+d` borra entrada, `Alt+Shift+d` limpia todo).
-- **Capturas:** flameshot con área/retardo/pantalla/guardado (`screenshot.sh`).
+- **Capturas:** flameshot copia al portapapeles y guarda en `~/Pictures/Screenshots/` (`screenshot.sh`).
 - **Monitores:** `Super + Shift + O` cambia layout (extend/mirror/laptop/external) y relanza Polybar.
+- **Red/Audio:** `Super + I` menú Wi-Fi/Bluetooth; `Super + Shift + A` selector de salida/mic.
 - **Notificaciones:** cerrar/historial/pausar con dunstctl; `Super + Shift + F` activa modo foco.
 - **Notas rápidas:** `Super + Shift + T` abre `~/Documents/notes/inbox.md`.
 - **Tmux:** `Super + T` lista/adjunta/crea sesiones.
-- **Café/Night light:** `Super + F10` evita suspensión; `Super + F9` aplica tono cálido.
+- **Energía/pantalla:** `Super + F8` perfil de energía, `Super + F9` night light, `Super + F10` modo café.
 - **Barra:** click en reloj alterna 24h/AM-PM y click derecho muestra calendario; click en batería muestra detalle; scroll en volumen y click medio mutea mic.
+- **Calidad de vida:** cursor se oculta al inactividad (`unclutter`), aviso de deps faltantes al inicio, tema Qt (`qt5ct`).
 - **Diagnóstico:** `~/.local/bin/i3dots-doctor.sh` verifica dependencias y estado.
 - **Cheatsheet:** `Super + F1`.
 
@@ -219,6 +221,8 @@ Modificador: **Super**. `Mod1` = Alt.
 | `Super + D`, `Alt + Tab` | rofi: apps / ventanas |
 | `Super + G` | rofi: abrir proyecto git en kitty |
 | `Super + T` | rofi: sesiones tmux (attach/new) |
+| `Super + I` | rofi: Wi-Fi / Bluetooth / conexiones |
+| `Super + Shift + A` | rofi: selector de salida/micrófono de audio |
 | `Super + V` | Historial del portapapeles (cliphist + rofi) |
 | `Super + O`, `Super + P`, `Super + W`, `Super + X` | SSH, calc, wallpaper, energía |
 | `Super + N`, `Print` | flameshot: área anotable |
@@ -230,6 +234,7 @@ Modificador: **Super**. `Mod1` = Alt.
 | `Super + F1` | Cheatsheet de keybinds |
 | `Super + Shift + T` | Nota rápida (`~/Documents/notes/inbox.md`) |
 | `Super + Shift + F` | Modo foco (pausa/reactiva notificaciones) |
+| `Super + F8` | Perfil de energía (powerprofilesctl) |
 | `Super + F9` | Night light toggle (cálido/normal) |
 | `Super + F10` | Modo café toggle (evita suspensión/pantalla) |
 | `Super + Shift + L` | Bloquear |

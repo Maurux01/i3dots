@@ -11,3 +11,6 @@ brave-browser                    # navegador por defecto ($browser en i3/config)
 network-manager-applet           # tray de red (nm-applet)
 blueman                          # tray Bluetooth
 arandr                           # configuración visual de monitores (xrandr)
+unclutter
+qt5ct
+power-profiles-daemon

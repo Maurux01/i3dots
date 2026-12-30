@@ -76,6 +76,8 @@ exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork --color=1
 exec --no-startup-id sh -lc 'command -v nm-applet >/dev/null 2>&1 && nm-applet'
 exec --no-startup-id sh -lc 'command -v blueman-applet >/dev/null 2>&1 && blueman-applet'
 exec --no-startup-id sh -lc 'command -v udiskie >/dev/null 2>&1 && udiskie --tray'
+exec --no-startup-id sh -lc 'command -v unclutter >/dev/null 2>&1 && unclutter --timeout 3 --jitter 10 --ignore-scrolling'
+exec --no-startup-id ~/.local/bin/i3dots-startup-check.sh
 exec_always --no-startup-id ~/.local/bin/battery-notify.sh
 
 
@@ -106,6 +108,8 @@ bindsym $mod+d       exec --no-startup-id rofi -show drun
 bindsym $mod+o       exec --no-startup-id ~/.local/bin/rofi-ssh.sh
 bindsym $mod+g       exec --no-startup-id ~/.local/bin/rofi-projects.sh
 bindsym $mod+t       exec --no-startup-id ~/.local/bin/rofi-tmux.sh
+bindsym $mod+i       exec --no-startup-id ~/.local/bin/rofi-network.sh
+bindsym $mod+Shift+a exec --no-startup-id ~/.local/bin/rofi-audio.sh
 bindsym $mod+p       exec --no-startup-id ~/.local/bin/rofi-calc.sh
 bindsym $mod+w       exec --no-startup-id ~/.local/bin/wallpaper-picker.sh
 bindsym Mod1+Tab     exec --no-startup-id rofi -show window
@@ -114,6 +118,7 @@ bindsym $mod+Shift+l exec --no-startup-id ~/.local/bin/lock.sh
 bindsym $mod+Shift+o exec --no-startup-id ~/.local/bin/monitor-layout.sh menu
 bindsym $mod+F1      exec --no-startup-id ~/.local/bin/rofi-cheatsheet.sh
 bindsym $mod+Shift+t exec --no-startup-id ~/.local/bin/quick-note.sh
+bindsym $mod+F8      exec --no-startup-id ~/.local/bin/power-profile.sh
 bindsym $mod+F9      exec --no-startup-id ~/.local/bin/nightlight-toggle.sh
 bindsym $mod+F10     exec --no-startup-id ~/.local/bin/caffeine-toggle.sh
 bindsym $mod+grave   exec --no-startup-id ~/.local/bin/scratchpad-term.sh

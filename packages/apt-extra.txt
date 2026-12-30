@@ -5,3 +5,6 @@ papirus-icon-theme
 network-manager-gnome
 blueman
 arandr
+unclutter-xfixes
+qt5ct
+power-profiles-daemon
