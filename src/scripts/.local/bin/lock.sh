@@ -51,7 +51,7 @@ build_cache() {
     ffmpeg -loglevel error -y -i "$src" -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080" "$base"
     if [[ -n "$font" ]]; then
       # oscurece un poco y escribe texto Catppuccin
-      ffmpeg -loglevel error -y -i "$base" -vf "colorbalance=bs=-0.1:bm=-0.1:bh=-0.1,drawtext=fontfile='${font}':text='${lock_text}':fontcolor=0xCDD6F4:fontsize=52:x=(w-text_w)/2:y=(h-text_h)/2-140:shadowcolor=0x1E1E2E@0.8:shadowx=2:shadowy=2,drawtext=fontfile='${font}':text='':fontcolor=0xCBA6F7:fontsize=42:x=(w-text_w)/2:y=(h-text_h)/2-220:shadowcolor=0x1E1E2E@0.8:shadowx=2:shadowy=2" "$cache_png"
+      ffmpeg -loglevel error -y -i "$base" -vf "colorbalance=bs=-0.1:bm=-0.1:bh=-0.1,drawtext=fontfile='${font}':text='${lock_text}':fontcolor=0xCDD6F4:fontsize=52:x=(w-text_w)/2:y=40:shadowcolor=0x1E1E2E@0.8:shadowx=2:shadowy=2,drawtext=fontfile='${font}':text='':fontcolor=0xCBA6F7:fontsize=42:x=(w-text_w)/2:y=(h-text_h)/2-220:shadowcolor=0x1E1E2E@0.8:shadowx=2:shadowy=2" "$cache_png"
     else
       cp -f -- "$base" "$cache_png"
     fi
