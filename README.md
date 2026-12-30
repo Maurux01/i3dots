@@ -151,6 +151,7 @@ Si la instalación fue por `curl`, borra `~/.local/share/i3dots` después de lim
 - **Red/Audio:** `Super + I` menú Wi-Fi/Bluetooth; `Super + Shift + A` selector de salida/mic.
 - **Notificaciones:** cerrar/historial/pausar con dunstctl; `Super + Shift + F` activa modo foco.
 - **Notas rápidas:** `Super + Shift + T` abre `~/Documents/notes/inbox.md`.
+- **Lock:** `Super + L` bloquea con i3lock usando el wallpaper actual (Catppuccin).
 - **Tmux:** `Super + T` lista/adjunta/crea sesiones.
 - **Energía/pantalla:** `Super + F8` perfil de energía, `Super + F9` night light, `Super + F10` modo café.
 - **Barra:** click en reloj alterna 24h/AM-PM y click derecho muestra calendario; click en batería muestra detalle; scroll en volumen y click medio mutea mic.
@@ -240,7 +241,7 @@ Modificador: **Super**. `Mod1` = Alt.
 | `Super + F8` | Perfil de energía (powerprofilesctl) |
 | `Super + F9` | Night light toggle (cálido/normal) |
 | `Super + F10` | Modo café toggle (evita suspensión/pantalla) |
-| `Super + Shift + L` | Bloquear |
+| `Super + L` / `Super + Shift + L` | Bloquear pantalla (wallpaper sync) |
 | `Super + [1..9,0]` / `Shift + ...` | Ir / mover a workspace |
 | `Super + H`, `Super + Shift + V` | Split horizontal / vertical |
 | `Super + F`, `Super + R`, `Super + Space`, `Super + Shift + Space` | Fullscreen, resize, foco, floating |

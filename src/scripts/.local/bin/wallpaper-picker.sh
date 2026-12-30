@@ -36,11 +36,72 @@ list_wallpapers() {
     | sed "s#^$wallpaper_dir/##" | sort
 }
 
+sync_lock_cache() {
+  local src="$1"
+  local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/i3dots"
+  local cache_png="$cache_dir/lockscreen.png"
+  local cache_src="$cache_dir/lockscreen.source"
+  mkdir -p -- "$cache_dir"
+  if command -v magick >/dev/null 2>&1; then
+    magick "$src" -resize 1920x1080^ -gravity center -extent 1920x1080 PNG24:"$cache_png" 2>/dev/null || true
+  elif command -v convert >/dev/null 2>&1; then
+    convert "$src" -resize 1920x1080^ -gravity center -extent 1920x1080 PNG24:"$cache_png" 2>/dev/null || true
+  elif command -v ffmpeg >/dev/null 2>&1; then
+    ffmpeg -loglevel error -y -i "$src" -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080" "$cache_png" 2>/dev/null || true
+  else
+    case "$src" in *.png|*.PNG) cp -f -- "$src" "$cache_png" 2>/dev/null || true ;; esac
+  fi
+  printf '%s\n' "$src" > "$cache_src" 2>/dev/null || true
+}
+
+sync_boot_wallpaper() {
+  local src="$1"
+  local flavor="${I3DOTS_THEME_FLAVOR:-mocha}"
+  local accent="${I3DOTS_THEME_ACCENT:-mauve}"
+  local sddm_theme="/usr/share/sddm/themes/catppuccin-${flavor}-${accent}"
+  local grub_theme="/usr/share/grub/themes/catppuccin-${flavor}-grub-theme"
+  local sudo_cmd=()
+  if [[ "$(id -u)" -eq 0 ]]; then sudo_cmd=(); elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then sudo_cmd=(sudo); else return 0; fi
+
+  # SDDM: copia wallpaper y actualiza theme.conf
+  if [[ -d "$sddm_theme" ]]; then
+    local bg_name; bg_name="$(basename -- "$src")"
+    "${sudo_cmd[@]}" cp -f -- "$src" "$sddm_theme/backgrounds/$bg_name" 2>/dev/null || true
+    if [[ -f "$sddm_theme/theme.conf" ]]; then
+      "${sudo_cmd[@]}" python3 - "$sddm_theme/theme.conf" "$bg_name" <<'PY' 2>/dev/null || true
+import sys, re
+path,bg=sys.argv[1],sys.argv[2]
+t=open(path).read()
+def setv(t,k,v):
+    p=re.compile(r'(?m)^\s*'+re.escape(k)+r'\s*=.*$')
+    line=f'{k}="{v}"'
+    return p.sub(line,t,1) if p.search(t) else t.rstrip()+"\n"+line+"\n"
+t=setv(t,'Background',f'backgrounds/{bg}')
+t=setv(t,'CustomBackground','true')
+open(path,'w').write(t)
+PY
+    fi
+  fi
+
+  # GRUB: reemplaza background.png (no requiere grub-mkconfig)
+  if [[ -d "$grub_theme" ]]; then
+    local tmpbg="${TMPDIR:-/tmp}/i3dots-grub-bg.png"
+    if command -v magick >/dev/null 2>&1; then magick "$src" "$tmpbg" 2>/dev/null || cp -f -- "$src" "$tmpbg";
+    elif command -v convert >/dev/null 2>&1; then convert "$src" "$tmpbg" 2>/dev/null || cp -f -- "$src" "$tmpbg";
+    elif command -v ffmpeg >/dev/null 2>&1; then ffmpeg -loglevel error -y -i "$src" "$tmpbg" 2>/dev/null || cp -f -- "$src" "$tmpbg";
+    else cp -f -- "$src" "$tmpbg"; fi
+    "${sudo_cmd[@]}" cp -f -- "$tmpbg" "$grub_theme/background.png" 2>/dev/null || true
+    rm -f -- "$tmpbg"
+  fi
+}
+
 apply_wallpaper() {
   local rel="$1"
   feh --bg-fill "$wallpaper_dir/$rel"
   mkdir -p -- "$(dirname -- "$state_file")"
   printf '%s\n' "$rel" > "$state_file"
+  sync_lock_cache "$wallpaper_dir/$rel"
+  sync_boot_wallpaper "$wallpaper_dir/$rel"
   if command -v notify-send >/dev/null 2>&1; then
     command notify-send -i "$wallpaper_dir/$rel" "Wallpaper" "$rel" 2>/dev/null || true
   elif command -v dunstify >/dev/null 2>&1; then
