@@ -5,8 +5,9 @@
 [![MIT](https://img.shields.io/badge/MIT-cba6f7?style=for-the-badge)](LICENSE)
 
 **Dotfiles modulares para i3wm con kitty, Polybar en cada monitor, historial de
-portapapeles (cliphist) y un solo launcher (rofi).** Sin compositor, sin blur y
-sin animaciones. Paleta
+portapapeles (cliphist), capturas (flameshot) y flujo diario para coder
+(proyectos, scratchpad, layouts de monitor, notas).** Un solo launcher (rofi),
+sin compositor, sin blur y sin animaciones. Paleta
 [Catppuccin Mocha](https://catppuccin.com/) en i3, kitty, rofi, dunst, polybar y
 wallpaper, con JetBrains Mono Nerd Font.
 
@@ -138,6 +139,18 @@ Si la instalación fue por `curl`, borra `~/.local/share/i3dots` después de lim
 
 ---
 
+## Flujo diario (coder)
+
+- **Proyectos:** `Super + G` busca repos git (`~/Documentos|Projects|dev|work|src`) y abre el seleccionado en Kitty.
+- **Scratchpad:** `Super + minus` muestra/oculta; `Super + Shift + minus` envía la ventana actual al scratchpad.
+- **Portapapeles:** `Super + V` historial con rofi (`Alt+d` borra entrada, `Alt+Shift+d` limpia todo).
+- **Capturas:** flameshot con área/retardo/pantalla/guardado (`screenshot.sh`).
+- **Monitores:** `Super + Shift + O` cambia layout (extend/mirror/laptop/external) y relanza Polybar.
+- **Notificaciones:** cerrar/historial/pausar con dunstctl; `Super + Shift + F` activa modo foco.
+- **Notas rápidas:** `Super + Shift + T` abre `~/Documents/notes/inbox.md`.
+- **Diagnóstico:** `~/.local/bin/i3dots-doctor.sh` verifica dependencias y estado.
+- **Cheatsheet:** `Super + F1`.
+
 ## Qué instala
 
 Cada subdirectorio de `src/` es un paquete Stow que replica rutas relativas a
@@ -237,7 +250,8 @@ Modificador: **Super**. `Mod1` = Alt.
   `/sys/class/power_supply`.
 - Barra: `launch.sh` lanza **una barra por monitor conectado**; el systray queda
   solo en el monitor `primary`. El ícono de distro se detecta con
-  `~/.config/polybar/os-icon.sh` (override con `POLYBAR_OS_ICON=""`).
+  `~/.config/polybar/os-icon.sh` (override con `POLYBAR_OS_ICON=""`). La barra
+  no muestra título de ventana (diseño limpio).
 - Portapapeles: `cliphist-watch.sh` guarda texto e imágenes del portapapeles X11
   en cliphist; `Super + V` abre el historial en rofi (`Alt + d` borra la
   entrada, `Alt + Shift + d` vacía todo). Ajusta límites en
@@ -249,7 +263,9 @@ Modificador: **Super**. `Mod1` = Alt.
 - Scratchpad: `Super + minus` / `Super + Shift + minus` (terminal/ventana rápida).
 - Notificaciones: `dunstctl` por keybind (cerrar/historial/pausar) y modo foco (`Super + Shift + F`).
 - Launcher: **rofi** es el único menú (`Super + D`, `Alt + Tab`, `Super + V`,
-  `Super + G`, menú de la barra); no se instala ni configura wofi.
+  `Super + G`, `Super + Shift + O`, menú de la barra); no se instala ni configura wofi.
+- Red/Bluetooth: si están instalados, `nm-applet` y `blueman-applet` se inician
+  automáticamente y aparecen en la systray de Polybar.
 - Fuentes: `JetBrainsMono Nerd Font` se fija como `monospace` en
   `src/fontconfig/.config/fontconfig/fonts.conf`. Tras cambiarla: `fc-cache -f`.
 - Iconos: `I3DOTS_ACCENT=blue I3DOTS_FLAVOR=latte ~/.local/bin/apply-icons.sh`.
@@ -258,6 +274,14 @@ Modificador: **Super**. `Mod1` = Alt.
 Tras editar cualquier config: `i3-msg reload` y `~/.config/polybar/launch.sh`.
 
 ---
+
+## Verificación rápida
+
+```sh
+~/.local/bin/i3dots-doctor.sh
+```
+
+Comprueba binarios, symlinks y procesos clave (polybar, dunst, cliphist-watch).
 
 ## Solución de problemas
 
