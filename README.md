@@ -148,6 +148,9 @@ Si la instalación fue por `curl`, borra `~/.local/share/i3dots` después de lim
 - **Monitores:** `Super + Shift + O` cambia layout (extend/mirror/laptop/external) y relanza Polybar.
 - **Notificaciones:** cerrar/historial/pausar con dunstctl; `Super + Shift + F` activa modo foco.
 - **Notas rápidas:** `Super + Shift + T` abre `~/Documents/notes/inbox.md`.
+- **Tmux:** `Super + T` lista/adjunta/crea sesiones.
+- **Café/Night light:** `Super + F10` evita suspensión; `Super + F9` aplica tono cálido.
+- **Barra:** click en reloj alterna 24h/AM-PM y click derecho muestra calendario; click en batería muestra detalle; scroll en volumen y click medio mutea mic.
 - **Diagnóstico:** `~/.local/bin/i3dots-doctor.sh` verifica dependencias y estado.
 - **Cheatsheet:** `Super + F1`.
 
@@ -215,21 +218,26 @@ Modificador: **Super**. `Mod1` = Alt.
 | `Super + E`, `Super + B` | File manager (nemo/thunar/...), Brave |
 | `Super + D`, `Alt + Tab` | rofi: apps / ventanas |
 | `Super + G` | rofi: abrir proyecto git en kitty |
+| `Super + T` | rofi: sesiones tmux (attach/new) |
 | `Super + V` | Historial del portapapeles (cliphist + rofi) |
 | `Super + O`, `Super + P`, `Super + W`, `Super + X` | SSH, calc, wallpaper, energía |
 | `Super + N`, `Print` | flameshot: área anotable |
 | `Super + Shift + N` | flameshot: área con retardo de 3 s |
 | `Super + M`, `Shift + Print` | flameshot: pantalla completa al portapapeles |
+| `Super + Ctrl + M`, `Ctrl + Print` | flameshot: pantalla actual al portapapeles |
 | `Super + Shift + M` | flameshot: pantalla completa a `~/Pictures/Screenshots/` |
 | `Super + Shift + O` | Layout de monitores (xrandr + rofi) |
 | `Super + F1` | Cheatsheet de keybinds |
 | `Super + Shift + T` | Nota rápida (`~/Documents/notes/inbox.md`) |
 | `Super + Shift + F` | Modo foco (pausa/reactiva notificaciones) |
+| `Super + F9` | Night light toggle (cálido/normal) |
+| `Super + F10` | Modo café toggle (evita suspensión/pantalla) |
 | `Super + Shift + L` | Bloquear |
 | `Super + [1..9,0]` / `Shift + ...` | Ir / mover a workspace |
 | `Super + H`, `Super + Shift + V` | Split horizontal / vertical |
 | `Super + F`, `Super + R`, `Super + Space`, `Super + Shift + Space` | Fullscreen, resize, foco, floating |
 | `Super + minus` / `Super + Shift + minus` | Scratchpad: mostrar / mover ventana |
+| `` Super + ` `` | Terminal scratchpad (dropdown) |
 | `Super + BackSpace` | Cerrar notificación (dunst) |
 | `Super + Shift + BackSpace` | Historial de notificaciones (dunst) |
 | `Super + Ctrl + BackSpace` | Pausar/reactivar notificaciones |

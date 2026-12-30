@@ -58,7 +58,10 @@ for_window [class="Galculator"] floating enable
 for_window [class="FileRoller"] floating enable
 for_window [class="org.gnome.FileRoller"] floating enable
 for_window [class="Pavucontrol"] floating enable
+for_window [class="Blueman-manager"] floating enable
+for_window [class="Nm-connection-editor"] floating enable
 for_window [title="i3dots-note"] floating enable, resize set 1000 700, move position center
+for_window [title="i3dots-scratchpad-term"] move scratchpad
 
 # -----------------------------------------------------------------------------
 # Autostart (sin compositor)
@@ -72,6 +75,8 @@ exec --no-startup-id sh -c 'for agent in /usr/lib/polkit-gnome/polkit-gnome-auth
 exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork --color=1e1e2e
 exec --no-startup-id sh -lc 'command -v nm-applet >/dev/null 2>&1 && nm-applet'
 exec --no-startup-id sh -lc 'command -v blueman-applet >/dev/null 2>&1 && blueman-applet'
+exec --no-startup-id sh -lc 'command -v udiskie >/dev/null 2>&1 && udiskie --tray'
+exec_always --no-startup-id ~/.local/bin/battery-notify.sh
 
 
 # -----------------------------------------------------------------------------
@@ -86,8 +91,10 @@ bindsym $mod+n           exec --no-startup-id ~/.local/bin/screenshot.sh area
 bindsym $mod+Shift+n     exec --no-startup-id ~/.local/bin/screenshot.sh delay
 bindsym $mod+m           exec --no-startup-id ~/.local/bin/screenshot.sh full
 bindsym $mod+Shift+m     exec --no-startup-id ~/.local/bin/screenshot.sh save
+bindsym $mod+Ctrl+m      exec --no-startup-id ~/.local/bin/screenshot.sh screen
 bindsym Print            exec --no-startup-id ~/.local/bin/screenshot.sh area
 bindsym Shift+Print      exec --no-startup-id ~/.local/bin/screenshot.sh full
+bindsym Ctrl+Print       exec --no-startup-id ~/.local/bin/screenshot.sh screen
 bindsym Ctrl+Shift+Escape exec --no-startup-id $terminal -e htop
 bindsym $mod+q           kill
 
@@ -98,6 +105,7 @@ bindsym $mod+v       exec --no-startup-id ~/.local/bin/rofi-clipboard.sh
 bindsym $mod+d       exec --no-startup-id rofi -show drun
 bindsym $mod+o       exec --no-startup-id ~/.local/bin/rofi-ssh.sh
 bindsym $mod+g       exec --no-startup-id ~/.local/bin/rofi-projects.sh
+bindsym $mod+t       exec --no-startup-id ~/.local/bin/rofi-tmux.sh
 bindsym $mod+p       exec --no-startup-id ~/.local/bin/rofi-calc.sh
 bindsym $mod+w       exec --no-startup-id ~/.local/bin/wallpaper-picker.sh
 bindsym Mod1+Tab     exec --no-startup-id rofi -show window
@@ -106,6 +114,9 @@ bindsym $mod+Shift+l exec --no-startup-id ~/.local/bin/lock.sh
 bindsym $mod+Shift+o exec --no-startup-id ~/.local/bin/monitor-layout.sh menu
 bindsym $mod+F1      exec --no-startup-id ~/.local/bin/rofi-cheatsheet.sh
 bindsym $mod+Shift+t exec --no-startup-id ~/.local/bin/quick-note.sh
+bindsym $mod+F9      exec --no-startup-id ~/.local/bin/nightlight-toggle.sh
+bindsym $mod+F10     exec --no-startup-id ~/.local/bin/caffeine-toggle.sh
+bindsym $mod+grave   exec --no-startup-id ~/.local/bin/scratchpad-term.sh
 
 # -----------------------------------------------------------------------------
 # Media / brillo
