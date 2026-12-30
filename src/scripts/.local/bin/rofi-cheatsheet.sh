@@ -6,7 +6,7 @@ need() { command -v "$1" >/dev/null 2>&1 || { echo "Falta: $1" >&2; exit 1; }; }
 need rofi
 
 cat <<'EOF' | rofi -dmenu -i -p ' 󰌌 keys ' -markup-rows >/dev/null
-<b>Apps</b>                Super+Enter terminal · Super+E archivos · Super+B browser
+<b>Apps</b>                Super+Enter terminal · Super+E archivos · Super+B browser · Super+Shift+K música (kew)
 <b>Launcher</b>            Super+D apps · Alt+Tab ventanas · Super+V portapapeles · Super+T tmux
 <b>Red/Audio</b>           Super+I menú red/wifi/bluetooth · Super+Shift+A selector audio
 <b>Capturas</b>            Super+N/Print área · Super+Shift+N retardo · Super+M full · Super+Ctrl+M pantalla

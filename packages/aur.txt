@@ -14,3 +14,4 @@ arandr                           # configuración visual de monitores (xrandr)
 unclutter
 qt5ct
 power-profiles-daemon
+kew

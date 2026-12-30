@@ -222,6 +222,7 @@ Modificador: **Super**. `Mod1` = Alt.
 | --- | --- |
 | `Super + Enter` / `Shift + Enter` | kitty / kitty en `$HOME` |
 | `Super + E`, `Super + B` | File manager (nemo/thunar/...), Brave |
+| `Super + Shift + K` | Reproductor de música TUI (`kew`) |
 | `Super + D`, `Alt + Tab` | rofi: apps / ventanas |
 | `Super + G` | rofi: abrir proyecto git en kitty |
 | `Super + T` | rofi: sesiones tmux (attach/new) |

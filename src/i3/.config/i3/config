@@ -88,6 +88,7 @@ bindsym $mod+Return      exec --no-startup-id $terminal
 bindsym $mod+Shift+Return exec --no-startup-id $terminal --working-directory=~
 bindsym $mod+e           exec --no-startup-id $filemanager
 bindsym $mod+b           exec --no-startup-id $browser
+bindsym $mod+Shift+k     exec --no-startup-id $terminal -e kew
 # Capturas de pantalla (flameshot vía ~/.local/bin/screenshot.sh)
 bindsym $mod+n           exec --no-startup-id ~/.local/bin/screenshot.sh area
 bindsym $mod+Shift+n     exec --no-startup-id ~/.local/bin/screenshot.sh delay

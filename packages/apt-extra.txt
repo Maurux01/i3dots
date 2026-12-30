@@ -8,3 +8,4 @@ arandr
 unclutter-xfixes
 qt5ct
 power-profiles-daemon
+kew
