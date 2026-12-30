@@ -21,3 +21,4 @@ policykit-1-gnome
 x11-xserver-utils
 playerctl
 pavucontrol
+unzip

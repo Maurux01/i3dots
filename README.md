@@ -81,6 +81,8 @@ para forzar la instalación o `--no-deps` para omitirla.
 | `--no-icons` | No aplica iconos/carpetas Catppuccin (Papirus) |
 | `--addons` | Instala shell-workflow y omninvim sin preguntar |
 | `--no-addons` | No instala ni pregunta por los complementos |
+| `--themes` | Instala temas Catppuccin para GRUB/SDDM (usa wallpaper actual) |
+| `--no-themes` | No instala ni pregunta por temas GRUB/SDDM |
 | `--home DIR` | Instala en otro `$HOME` (pruebas) |
 | `--repo USER/REPO` | Repositorio a descargar, o ruta local (por defecto `Maurux01/i3dots`) |
 | `--ref REF` | Rama o tag distinto de `main` |
@@ -153,6 +155,7 @@ Si la instalación fue por `curl`, borra `~/.local/share/i3dots` después de lim
 - **Energía/pantalla:** `Super + F8` perfil de energía, `Super + F9` night light, `Super + F10` modo café.
 - **Barra:** click en reloj alterna 24h/AM-PM y click derecho muestra calendario; click en batería muestra detalle; scroll en volumen y click medio mutea mic.
 - **Calidad de vida:** cursor se oculta al inactividad (`unclutter`), aviso de deps faltantes al inicio, tema Qt (`qt5ct`).
+- **Boot themes:** `apply-boot-themes.sh` instala Catppuccin en GRUB y SDDM usando el mismo wallpaper del escritorio (Mocha/Mauve por defecto).
 - **Diagnóstico:** `~/.local/bin/i3dots-doctor.sh` verifica dependencias y estado.
 - **Cheatsheet:** `Super + F1`.
 

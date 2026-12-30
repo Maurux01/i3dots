@@ -21,3 +21,4 @@ polkit-gnome
 xorg-xrandr
 playerctl
 pavucontrol
+unzip

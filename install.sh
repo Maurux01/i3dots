@@ -30,6 +30,9 @@ TARGET_HOME="${HOME}"
 HOME_MODE=0
 DEPS="ask"          # ask | yes | no
 ADDONS_MODE="${I3DOTS_ADDONS:-ask}"   # ask | yes | no (complementos vía curl)
+THEMES_MODE="${I3DOTS_THEMES:-ask}"   # ask | yes | no (temas GRUB/SDDM)
+THEMES_FLAVOR="${I3DOTS_THEME_FLAVOR:-mocha}"
+THEMES_ACCENT="${I3DOTS_THEME_ACCENT:-mauve}"
 ICONS=1
 DRY_RUN=0
 ASSUME_YES=0
@@ -77,6 +80,8 @@ Opciones:
       --no-icons    No aplica iconos/carpetas Catppuccin (Papirus)
       --addons      Instala los complementos (shell-workflow, omninvim) sin preguntar
       --no-addons   No instala ni pregunta por los complementos
+      --themes      Instala temas Catppuccin para GRUB/SDDM (usa wallpaper de i3dots)
+      --no-themes   No instala ni pregunta por temas GRUB/SDDM
       --home DIR    Instala en DIR en lugar de \$HOME (útil para pruebas)
       --repo USER/REPO   Repositorio a descargar, o ruta local (por defecto ${REPO})
       --ref REF     Rama o tag a descargar (por defecto ${REF})
@@ -90,6 +95,9 @@ Variables de entorno:
   I3DOTS_WALLPAPERS_REPO, I3DOTS_WALLPAPERS_REF   Repo/ref de wallpapers
   I3DOTS_WALLPAPERS_ARCHIVE_URL                   URL alternativa del .tar.gz de wallpapers
   I3DOTS_ADDONS             ask | yes | no para los complementos (por defecto ask)
+  I3DOTS_THEMES             ask | yes | no para temas GRUB/SDDM (por defecto ask)
+  I3DOTS_THEME_FLAVOR       Catppuccin flavor para GRUB/SDDM (por defecto mocha)
+  I3DOTS_THEME_ACCENT       Acento Catppuccin para SDDM (por defecto mauve)
   XDG_DATA_HOME             Dónde vive el estado y el checkout persistente
 EOF
 }
@@ -104,6 +112,8 @@ while (($#)); do
     --no-icons) ICONS=0 ;;
     --addons) ADDONS_MODE="yes" ;;
     --no-addons) ADDONS_MODE="no" ;;
+    --themes) THEMES_MODE="yes" ;;
+    --no-themes) THEMES_MODE="no" ;;
     --home) shift; (($#)) || die "--home necesita una ruta"; TARGET_HOME="$1"; HOME_MODE=1 ;;
     --repo) shift; (($#)) || die "--repo necesita USER/REPO"; REPO="$1"
             ARCHIVE_URL="https://github.com/${REPO}/archive/${REF}.tar.gz" ;;
@@ -507,6 +517,42 @@ local_wallpaper="$(find "$(wallpaper_target_dir)" -type f \( -iname '*.png' -o -
 if [[ -n "$local_wallpaper" ]] && command -v feh >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
   feh --bg-fill "$local_wallpaper" >/dev/null 2>&1 || true
 fi
+
+install_boot_themes() {
+  local script="$TARGET_HOME/.local/bin/apply-boot-themes.sh"
+  [[ -f "$script" ]] || return 0
+  [[ "$TARGET_HOME" == "$HOME" ]] || return 0
+
+  local mode="$THEMES_MODE"
+  if [[ "$mode" == "ask" && $ASSUME_YES -eq 0 && ! -t 0 ]]; then
+    warn "stdin no interactivo: omito temas GRUB/SDDM (usa --themes)."
+    mode="no"
+  fi
+  if [[ "$mode" == "ask" ]]; then
+    if confirm "¿Instalar tema Catppuccin ($THEMES_FLAVOR/$THEMES_ACCENT) para GRUB/SDDM usando el wallpaper actual?"; then
+      mode="yes"
+    else
+      mode="no"
+    fi
+  fi
+  [[ "$mode" == "yes" ]] || { info "Temas GRUB/SDDM: omitidos"; return 0; }
+
+  local wp=""
+  local state_file="${XDG_STATE_HOME:-$HOME/.local/state}/i3dots/current-wallpaper"
+  if [[ -f "$state_file" ]]; then
+    local cur; cur="$(cat -- "$state_file" 2>/dev/null || true)"
+    [[ -n "$cur" && -f "$(wallpaper_target_dir)/$cur" ]] && wp="$(wallpaper_target_dir)/$cur"
+  fi
+  [[ -n "$wp" ]] || wp="$local_wallpaper"
+  if [[ -z "$wp" ]]; then
+    warn "No hay wallpaper disponible para el tema; omito"
+    return 0
+  fi
+
+  bash "$script" --wallpaper "$wp" --flavor "$THEMES_FLAVOR" --accent "$THEMES_ACCENT"     || warn "No se pudieron aplicar temas GRUB/SDDM completamente"
+}
+
+install_boot_themes
 
 i3_reload
 
