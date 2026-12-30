@@ -160,18 +160,24 @@ PY
   fi
 
   # Regenerar grub.cfg
-  if have update-grub; then
-    "${sudo_cmd[@]}" update-grub
-  elif have grub-mkconfig; then
-    if [[ -d /boot/grub ]]; then
-      "${sudo_cmd[@]}" grub-mkconfig -o /boot/grub/grub.cfg
-    elif [[ -d /boot/grub2 ]]; then
-      "${sudo_cmd[@]}" grub-mkconfig -o /boot/grub2/grub.cfg
+  local update_grub_cmd="" grub_mkconfig_cmd=""
+  if have update-grub; then update_grub_cmd="update-grub"
+  elif [[ -x /usr/sbin/update-grub ]]; then update_grub_cmd="/usr/sbin/update-grub"
+  fi
+  if have grub-mkconfig; then grub_mkconfig_cmd="grub-mkconfig"
+  elif [[ -x /usr/sbin/grub-mkconfig ]]; then grub_mkconfig_cmd="/usr/sbin/grub-mkconfig"
+  elif have grub2-mkconfig; then grub_mkconfig_cmd="grub2-mkconfig"
+  elif [[ -x /usr/sbin/grub2-mkconfig ]]; then grub_mkconfig_cmd="/usr/sbin/grub2-mkconfig"
+  fi
+
+  if [[ -n "$update_grub_cmd" ]]; then
+    "${sudo_cmd[@]}" "$update_grub_cmd"
+  elif [[ -n "$grub_mkconfig_cmd" ]]; then
+    if [[ -d /boot/grub2 ]]; then
+      "${sudo_cmd[@]}" "$grub_mkconfig_cmd" -o /boot/grub2/grub.cfg
     else
-      warn "No encontré /boot/grub; ejecuta grub-mkconfig manualmente"
+      "${sudo_cmd[@]}" "$grub_mkconfig_cmd" -o /boot/grub/grub.cfg
     fi
-  elif have grub2-mkconfig; then
-    "${sudo_cmd[@]}" grub2-mkconfig -o /boot/grub2/grub.cfg
   else
     warn "No encontré update-grub/grub-mkconfig; ejecuta la regeneración manualmente"
   fi
