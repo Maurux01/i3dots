@@ -300,4 +300,27 @@ PY
 install_grub_theme || warn "Tema GRUB no se pudo aplicar completamente"
 install_sddm_theme || warn "Tema SDDM no se pudo aplicar completamente"
 
+# Permite sincronizar wallpaper de GRUB/SDDM automáticamente al cambiar fondo.
+sync_script=""
+for candidate in "$HOME/.local/bin/sync-boot-wallpaper.sh" "$(dirname -- "$0")/sync-boot-wallpaper.sh"; do
+  [[ -f "$candidate" ]] && sync_script="$candidate" && break
+done
+if [[ -n "$sync_script" ]]; then
+  real_sync="$(readlink -f "$sync_script" 2>/dev/null || echo "$sync_script")"
+  sudoers_file="/etc/sudoers.d/i3dots-boot-wallpaper"
+  tmp_sudoers="$(mktemp)"
+  {
+    echo "${SUDO_USER:-$USER} ALL=(root) NOPASSWD: $sync_script *"
+    [[ "$real_sync" != "$sync_script" ]] && echo "${SUDO_USER:-$USER} ALL=(root) NOPASSWD: $real_sync *"
+  } > "$tmp_sudoers"
+  if /usr/sbin/visudo -cf "$tmp_sudoers" >/dev/null 2>&1 || visudo -cf "$tmp_sudoers" >/dev/null 2>&1; then
+    "${sudo_cmd[@]}" cp -f -- "$tmp_sudoers" "$sudoers_file"
+    "${sudo_cmd[@]}" chmod 440 "$sudoers_file"
+    ok "Sync automático de wallpaper para GRUB/SDDM habilitado (sudoers)"
+  else
+    warn "No se pudo validar regla sudoers para sync automático"
+  fi
+  rm -f -- "$tmp_sudoers"
+fi
+
 ok "Temas de arranque listos (flavor=$FLAVOR accent=$ACCENT)"

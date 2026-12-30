@@ -134,7 +134,7 @@ Modificador: **Super** (`Mod4`). `Alt` = `Mod1`.
 - **Clipboard:** watcher X11 guarda texto e imágenes; `Super+V` para recuperar.
 - **Capturas:** Flameshot guarda en `~/Pictures/Screenshots/` y copia al portapapeles.
 - **Monitores:** `Super+Shift+O` aplica layout (extend/mirror/laptop/external) y relanza Polybar.
-- **Lock/boot sync:** `Super+L` usa el wallpaper actual. El wallpaper picker sincroniza lock cache; con sudo disponible también sincroniza fondos de SDDM/GRUB.
+- **Lock/boot sync:** `Super+L` usa el wallpaper actual. Al cambiar wallpaper (`Super+W`), se sincroniza lockscreen y también GRUB/SDDM automáticamente (vía `sync-boot-wallpaper.sh` + regla sudoers instalada por `apply-boot-themes.sh`).
 - **Salud:** `~/.local/bin/i3dots-doctor.sh` revisa dependencias y estado.
 
 ---

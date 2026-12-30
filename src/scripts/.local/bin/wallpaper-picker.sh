@@ -56,43 +56,21 @@ sync_lock_cache() {
 
 sync_boot_wallpaper() {
   local src="$1"
-  local flavor="${I3DOTS_THEME_FLAVOR:-mocha}"
-  local accent="${I3DOTS_THEME_ACCENT:-mauve}"
-  local sddm_theme="/usr/share/sddm/themes/catppuccin-${flavor}-${accent}"
-  local grub_theme="/usr/share/grub/themes/catppuccin-${flavor}-grub-theme"
-  local sudo_cmd=()
-  if [[ "$(id -u)" -eq 0 ]]; then sudo_cmd=(); elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then sudo_cmd=(sudo); else return 0; fi
+  local sync_script="$HOME/.local/bin/sync-boot-wallpaper.sh"
+  [[ -f "$sync_script" ]] || sync_script="$(dirname -- "$0")/sync-boot-wallpaper.sh"
+  [[ -f "$sync_script" ]] || return 0
 
-  # SDDM: copia wallpaper y actualiza theme.conf
-  if [[ -d "$sddm_theme" ]]; then
-    local bg_name; bg_name="$(basename -- "$src")"
-    "${sudo_cmd[@]}" cp -f -- "$src" "$sddm_theme/backgrounds/$bg_name" 2>/dev/null || true
-    if [[ -f "$sddm_theme/theme.conf" ]]; then
-      "${sudo_cmd[@]}" python3 - "$sddm_theme/theme.conf" "$bg_name" <<'PY' 2>/dev/null || true
-import sys, re
-path,bg=sys.argv[1],sys.argv[2]
-t=open(path).read()
-def setv(t,k,v):
-    p=re.compile(r'(?m)^\s*'+re.escape(k)+r'\s*=.*$')
-    line=f'{k}="{v}"'
-    return p.sub(line,t,1) if p.search(t) else t.rstrip()+"\n"+line+"\n"
-t=setv(t,'Background',f'backgrounds/{bg}')
-t=setv(t,'CustomBackground','true')
-open(path,'w').write(t)
-PY
-    fi
+  if [[ "$(id -u)" -eq 0 ]]; then
+    bash "$sync_script" "$src" >/dev/null 2>&1 || true
+    return 0
   fi
 
-  # GRUB: reemplaza background.png (no requiere grub-mkconfig)
-  if [[ -d "$grub_theme" ]]; then
-    local tmpbg="${TMPDIR:-/tmp}/i3dots-grub-bg.png"
-    if command -v magick >/dev/null 2>&1; then magick "$src" "$tmpbg" 2>/dev/null || cp -f -- "$src" "$tmpbg";
-    elif command -v convert >/dev/null 2>&1; then convert "$src" "$tmpbg" 2>/dev/null || cp -f -- "$src" "$tmpbg";
-    elif command -v ffmpeg >/dev/null 2>&1; then ffmpeg -loglevel error -y -i "$src" "$tmpbg" 2>/dev/null || cp -f -- "$src" "$tmpbg";
-    else cp -f -- "$src" "$tmpbg"; fi
-    "${sudo_cmd[@]}" cp -f -- "$tmpbg" "$grub_theme/background.png" 2>/dev/null || true
-    rm -f -- "$tmpbg"
+  if command -v sudo >/dev/null 2>&1 && sudo -n "$sync_script" "$src" >/dev/null 2>&1; then
+    return 0
   fi
+
+  # Sin sudo passwordless no podemos tocar /usr/share/grub|sddm.
+  return 0
 }
 
 apply_wallpaper() {
