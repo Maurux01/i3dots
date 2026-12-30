@@ -65,6 +65,7 @@ for_window [title="i3dots-note"] floating enable, resize set 1000 700, move posi
 # -----------------------------------------------------------------------------
 exec_always --no-startup-id ~/.config/polybar/launch.sh
 exec_always --no-startup-id ~/.local/bin/cliphist-watch.sh
+exec --no-startup-id sh -lc 'command -v picom >/dev/null 2>&1 && pgrep -x picom >/dev/null 2>&1 || picom -b --backend xrender'
 exec_always --no-startup-id sh -lc 'dir="${XDG_CONFIG_HOME:-$HOME/.config}/wallpapers"; state="${XDG_STATE_HOME:-$HOME/.local/state}/i3dots/current-wallpaper"; choice=""; if [ -f "$state" ]; then choice="$(cat "$state" 2>/dev/null || true)"; fi; if [ -z "$choice" ] || [ ! -f "$dir/$choice" ]; then choice="$(find "$dir" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) | sed "s#^$dir/##" | sort | head -n 1)"; fi; [ -n "$choice" ] && feh --bg-fill "$dir/$choice"'
 exec --no-startup-id dunst
 exec --no-startup-id sh -c 'for agent in /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 /usr/libexec/polkit-gnome-authentication-agent-1; do [ -x "$agent" ] && exec "$agent"; done'
