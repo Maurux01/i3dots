@@ -30,7 +30,8 @@ file="$dir/$(date +%Y%m%d-%H%M%S).png"
 
 case "$mode" in
   area)
-    flameshot gui -c -p "$file" ;;
+    flameshot gui -c -p "$file" || true
+    [[ -s "$file" ]] && notify -u low "Captura" "Copiada y guardada: $file" 2>/dev/null || true ;;
   full)
     flameshot full -c -p "$file"
     notify -u low "Captura" "Copiada y guardada: $file" 2>/dev/null || true ;;
@@ -38,9 +39,11 @@ case "$mode" in
     flameshot screen -c -p "$file" 2>/dev/null || flameshot full -c -p "$file"
     notify -u low "Captura" "Copiada y guardada: $file" 2>/dev/null || true ;;
   window)
-    flameshot gui -c -p "$file" ;;
+    flameshot gui -c -p "$file" || true
+    [[ -s "$file" ]] && notify -u low "Captura" "Copiada y guardada: $file" 2>/dev/null || true ;;
   delay)
-    flameshot gui -d 3000 -c -p "$file" ;;
+    flameshot gui -d 3000 -c -p "$file" || true
+    [[ -s "$file" ]] && notify -u low "Captura" "Copiada y guardada: $file" 2>/dev/null || true ;;
   save)
     flameshot full -p "$file"
     notify -u low "Captura" "Guardada: $file" 2>/dev/null || true ;;
