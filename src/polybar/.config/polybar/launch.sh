@@ -46,8 +46,8 @@ is_small_screen() {
 modules_for_monitor() {
   local mon="$1" primary="$2" modules
   if is_small_screen "$mon"; then
-    # Esenciales para pantalla chica.
-    modules="net mic xkeyboard pulseaudio battery dnd"
+    # Esenciales para pantalla chica (+ perfil de energía y actualizaciones).
+    modules="net mic xkeyboard pulseaudio updates powerprofile dnd battery"
   else
     # Monitor grande: todos los módulos.
     modules="net bluetooth mic xkeyboard backlight pulseaudio cpu temperature memory filesystem updates powerprofile dnd battery"
@@ -71,7 +71,7 @@ modules_left_for_monitor() {
 mapfile -t monitors < <(xrandr --query 2>/dev/null | awk '/ connected/{print $1}')
 if [[ ${#monitors[@]} -eq 0 ]]; then
   printf 'polybar: no hay monitores conectados; usando detección automática\n' >>"$LOG"
-  POLYBAR_MODULES_LEFT="menu xworkspaces" POLYBAR_MODULES_RIGHT="net mic xkeyboard pulseaudio battery dnd systray" polybar main >>"$LOG" 2>&1 &
+  POLYBAR_MODULES_LEFT="menu xworkspaces" POLYBAR_MODULES_RIGHT="net mic xkeyboard pulseaudio updates powerprofile dnd battery systray" polybar main >>"$LOG" 2>&1 &
   disown
   exit 0
 fi
