@@ -27,7 +27,7 @@ fi
 mapfile -t monitors < <(xrandr --query 2>/dev/null | awk '/ connected/{print $1}')
 if [[ ${#monitors[@]} -eq 0 ]]; then
   printf 'polybar: no hay monitores conectados; usando detección automática\n' >>"$LOG"
-  POLYBAR_MODULES_RIGHT="xkeyboard pulseaudio cpu memory filesystem battery systray" polybar main >>"$LOG" 2>&1 &
+  POLYBAR_MODULES_RIGHT="vpn network network-wired bluetooth mic xkeyboard backlight pulseaudio cpu temperature memory filesystem updates powerprofile dnd battery systray" polybar main >>"$LOG" 2>&1 &
   disown
   exit 0
 fi
@@ -36,10 +36,10 @@ primary=$(xrandr --query 2>/dev/null | awk '/ connected primary/{print $1; exit}
 [[ -n "$primary" ]] || primary="${monitors[0]}"
 
 for m in "${monitors[@]}"; do
-  modules_right="xkeyboard pulseaudio cpu memory filesystem battery"
+  modules_right="vpn network network-wired bluetooth mic xkeyboard backlight pulseaudio cpu temperature memory filesystem updates powerprofile dnd battery"
   # El systray solo puede vivir en una barra para evitar duplicados/conflictos.
   if [[ "$m" == "$primary" ]]; then
-    modules_right="xkeyboard pulseaudio cpu memory filesystem battery systray"
+    modules_right="vpn network network-wired bluetooth mic xkeyboard backlight pulseaudio cpu temperature memory filesystem updates powerprofile dnd battery systray"
   fi
   MONITOR="$m" POLYBAR_MODULES_RIGHT="$modules_right" polybar main >>"$LOG" 2>&1 &
   disown
