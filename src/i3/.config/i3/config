@@ -73,8 +73,7 @@ exec_always --no-startup-id sh -lc 'dir="${XDG_CONFIG_HOME:-$HOME/.config}/wallp
 exec --no-startup-id dunst
 exec --no-startup-id sh -c 'for agent in /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 /usr/libexec/polkit-gnome-authentication-agent-1; do [ -x "$agent" ] && exec "$agent"; done'
 exec --no-startup-id xss-lock --transfer-sleep-lock -- ~/.local/bin/lock.sh
-exec --no-startup-id sh -lc 'command -v nm-applet >/dev/null 2>&1 && nm-applet'
-exec --no-startup-id sh -lc 'command -v blueman-applet >/dev/null 2>&1 && blueman-applet'
+# Red/Bluetooth: estado en Polybar (módulos net/bluetooth). Se omiten applets para evitar duplicados.
 exec --no-startup-id sh -lc 'command -v udiskie >/dev/null 2>&1 && udiskie --tray'
 exec --no-startup-id sh -lc 'command -v unclutter >/dev/null 2>&1 && unclutter --timeout 3 --jitter 10 --ignore-scrolling'
 exec --no-startup-id ~/.local/bin/i3dots-startup-check.sh
