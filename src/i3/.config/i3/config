@@ -141,6 +141,7 @@ bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 5%-
 # Notificaciones / modo foco
 # -----------------------------------------------------------------------------
 bindsym $mod+BackSpace       exec --no-startup-id ~/.local/bin/dunst-toggle.sh close
+bindsym $mod+Mod1+BackSpace  exec --no-startup-id ~/.local/bin/dunst-toggle.sh close-all
 bindsym $mod+Shift+BackSpace exec --no-startup-id ~/.local/bin/dunst-toggle.sh history
 bindsym $mod+Ctrl+BackSpace  exec --no-startup-id ~/.local/bin/dunst-toggle.sh toggle-pause
 bindsym $mod+Shift+f         exec --no-startup-id ~/.local/bin/focus-mode.sh

@@ -18,6 +18,6 @@ cat <<'EOF' | rofi -dmenu -i -p ' 󰌌 keys ' -markup-rows >/dev/null
 <b>Workspaces</b>          Super+1..0 ir · Super+Shift+1..0 mover · Super+Shift+Tab volver
 <b>Sistema</b>             Super+X power · Super+Shift+L lock · Super+W wallpaper
 <b>Extras</b>              Super+F8 perfil energía · Super+F9 night light · Super+F10 modo café
-<b>Notifs</b>              Super+BackSpace cerrar · Super+Shift+BackSpace historial · Super+Ctrl+BackSpace pausar
+<b>Notifs</b>              Super+BackSpace cerrar · Super+Alt+BackSpace cerrar todas · Super+Shift+BackSpace historial · Super+Ctrl+BackSpace pausar
 <b>Sesión i3</b>           Super+Shift+C reload · Super+Shift+R restart · Super+Shift+E salir
 EOF
