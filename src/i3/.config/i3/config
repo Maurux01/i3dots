@@ -165,7 +165,7 @@ bindsym $mod+f fullscreen toggle
 bindsym $mod+Shift+space floating toggle
 bindsym $mod+space focus mode_toggle
 bindsym $mod+a focus parent
-bindsym $mod+r mode "resize"; exec --no-startup-id notify-send -u low "i3" "Modo resize: <span foreground='rgb(166,227,161)'><b>ACTIVO</b></span> (flechas para ajustar / Enter o Esc para salir)" 
+bindsym $mod+r mode "resize"; exec --no-startup-id ~/.local/bin/resize-notify.sh on 
 
 # Scratchpad (terminal/notas rápidas sin perder contexto)
 bindsym $mod+minus       scratchpad show
@@ -225,7 +225,7 @@ mode "resize" {
   bindsym Up    resize shrink height 10 px or 10 ppt
   bindsym Right resize grow width 10 px or 10 ppt
 
-  bindsym Return mode "default"; exec --no-startup-id notify-send -u low "i3" "Modo resize: <span foreground='rgb(243,139,168)'><b>DESACTIVADO</b></span>"
-  bindsym Escape mode "default"; exec --no-startup-id notify-send -u low "i3" "Modo resize: <span foreground='rgb(243,139,168)'><b>DESACTIVADO</b></span>"
-  bindsym $mod+r mode "default"; exec --no-startup-id notify-send -u low "i3" "Modo resize: <span foreground='rgb(243,139,168)'><b>DESACTIVADO</b></span>"
+  bindsym Return mode "default"; exec --no-startup-id ~/.local/bin/resize-notify.sh off
+  bindsym Escape mode "default"; exec --no-startup-id ~/.local/bin/resize-notify.sh off
+  bindsym $mod+r mode "default"; exec --no-startup-id ~/.local/bin/resize-notify.sh off
 }
