@@ -165,7 +165,7 @@ bindsym $mod+f fullscreen toggle
 bindsym $mod+Shift+space floating toggle
 bindsym $mod+space focus mode_toggle
 bindsym $mod+a focus parent
-bindsym $mod+r mode "resize"; exec --no-startup-id sh -c 'command -v notify-send >/dev/null 2>&1 && notify-send -u low "i3" "Modo resize: ACTIVO (flechas para ajustar, Enter/Esc para salir)" || true' 
+bindsym $mod+r mode "resize"; exec --no-startup-id notify-send -u low "i3" "Modo resize: ACTIVO (flechas para ajustar, Enter/Esc para salir)" 
 
 # Scratchpad (terminal/notas rápidas sin perder contexto)
 bindsym $mod+minus       scratchpad show
@@ -225,7 +225,7 @@ mode "resize" {
   bindsym Up    resize shrink height 10 px or 10 ppt
   bindsym Right resize grow width 10 px or 10 ppt
 
-  bindsym Return mode "default"; exec --no-startup-id sh -c 'command -v notify-send >/dev/null 2>&1 && notify-send -u low "i3" "Modo resize: desactivado" || true'
-  bindsym Escape mode "default"; exec --no-startup-id sh -c 'command -v notify-send >/dev/null 2>&1 && notify-send -u low "i3" "Modo resize: desactivado" || true'
-  bindsym $mod+r mode "default"; exec --no-startup-id sh -c 'command -v notify-send >/dev/null 2>&1 && notify-send -u low "i3" "Modo resize: desactivado" || true'
+  bindsym Return mode "default"; exec --no-startup-id notify-send -u low "i3" "Modo resize: desactivado"
+  bindsym Escape mode "default"; exec --no-startup-id notify-send -u low "i3" "Modo resize: desactivado"
+  bindsym $mod+r mode "default"; exec --no-startup-id notify-send -u low "i3" "Modo resize: desactivado"
 }
